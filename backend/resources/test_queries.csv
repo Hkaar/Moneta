@@ -1,0 +1,21 @@
+qid,query,type,judges
+q01,what is an index fund,definition,abc
+q02,what is a dividend,definition,a
+q03,what does EBITDA mean,definition,abc
+q04,what is a bond yield,definition,a
+q05,what is the P/E ratio,definition,a
+q06,what is inflation,definition,b
+q07,what is a stock split,definition,b
+q08,what is goodwill,definition,b
+q09,what is an ETF,definition,c
+q10,what is market capitalization,definition,c
+q11,why do companies buy back their stock,practice,abc
+q12,how do companies describe inflation risk,practice,a
+q13,goodwill impairment example,practice,abc
+q14,supply chain risk in tech companies,practice,abc
+q15,how do companies pay down debt,practice,a
+q16,companies that depend on a few big customers,practice,b
+q17,how do firms explain rising interest rates,practice,b
+q18,cybersecurity risk disclosures,practice,c
+q19,how do companies manage foreign currency risk,practice,c
+q20,why did revenue decline during covid,practice,c
