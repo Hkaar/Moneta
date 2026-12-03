@@ -33,7 +33,7 @@ If this file and the PRD disagree, the PRD wins; flag the mismatch so one of the
 | --- | --- |
 | Search | `bm25s` (NumPy/SciPy sparse BM25), PyStemmer, scikit-learn for TF-IDF |
 | Backend | Python 3.11, FastAPI, hosted on Render free plan (512 MB RAM, 0.1 CPU) |
-| Frontend | Next.js (App Router) + TypeScript + plain CSS, hosted on Vercel |
+| Frontend | Next.js (App Router) + TypeScript + plain CSS + driver.js (guided tour), hosted on Vercel |
 | Evaluation | `ir_measures`, SciPy (paired t-test), statsmodels (Fleiss' kappa) |
 | Data | `ir_datasets` (FiQA), Hugging Face `datasets` (EDGAR-CORPUS 2020), `requests` + BeautifulSoup (glossary) |
 

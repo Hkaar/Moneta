@@ -49,7 +49,7 @@ export function HomeView() {
         <div className="column column-home">
           <section className="hero" aria-labelledby="hero-title">
             <h1 id="hero-title" className="h1" style={stagger(0)}>
-              <span className="marker">Learn investing</span> by searching
+              <span className="marker">Learn investing</span> by searching{" "}
               <br />
               real answers and real filings.
             </h1>
