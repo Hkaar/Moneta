@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+data/
+.DS_Store
+
+# Built indexes (about 300 MB; tenk docs.jsonl alone exceeds 100 MB) ship as an INDEX_URL tarball
+indexes/
+# Run files are reproducible with 05_evaluate.py
+eval/runs/

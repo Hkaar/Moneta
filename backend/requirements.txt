@@ -1,0 +1,20 @@
+# Search
+bm25s==0.3.17
+PyStemmer==3.1.0
+scikit-learn==1.9.1
+numpy==2.4.6
+scipy==1.17.1
+# API
+fastapi==0.165.0
+uvicorn[standard]==0.55.0
+# Data
+ir_datasets==0.6.3
+datasets==5.2.0
+requests==2.34.2
+beautifulsoup4==4.15.0
+# Evaluation
+ir_measures==0.4.3
+statsmodels==0.15.0
+# Tests
+pytest==9.2.0
+httpx==0.29.0
