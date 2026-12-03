@@ -13,7 +13,7 @@ def test_search_contract(client):
     r = client.get("/search", params={"q": "why do companies buy back stock", "method": "rm3"})
     assert r.status_code == 200
     j = r.json()
-    assert set(j) == {"query", "method", "expanded_terms", "took_ms", "totals", "panels"}
+    assert set(j) == {"query", "method", "expanded_terms", "took_ms", "totals", "panels", "offset"}
     assert list(j["panels"]) == ["glossary", "fiqa", "tenk"]
     assert set(j["panels"]["tenk"][0]) == {"id", "title", "snippet_html", "score", "meta"}
 
@@ -46,3 +46,13 @@ def test_sources_and_companies(client):
     assert [s["key"] for s in j] == ["glossary", "fiqa", "tenk"]
     assert j[2]["size"] == "2 companies · 4 passages"
     assert {c["ticker"] for c in client.get("/companies").json()} == {"AAPL", "MSFT"}
+
+
+def test_paging_is_a_window_of_the_same_ranking(client):
+    base = {"q": "company stock dividend", "sources": "fiqa", "method": "bm25_tuned"}
+    full = client.get("/search", params={**base, "k": 4}).json()["panels"]["fiqa"]
+    page2 = client.get("/search", params={**base, "k": 2, "offset": 2}).json()
+    assert page2["offset"] == 2
+    assert [r["id"] for r in page2["panels"]["fiqa"]] == [r["id"] for r in full[2:4]]
+    assert client.get("/search", params={**base, "k": 20, "offset": 990}).status_code == 422
+    assert client.get("/search", params={**base, "offset": -1}).status_code == 422

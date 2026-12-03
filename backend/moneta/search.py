@@ -47,6 +47,7 @@ class SearchResponse:
     took_ms: int
     panels: dict[str, list[Result]]
     totals: dict[str, int] = field(default_factory=dict)
+    offset: int = 0
 
 
 @dataclass
@@ -139,11 +140,16 @@ def make_result(source: str, rec: dict, score: float, stems: set[str], snippets:
 
 
 def search(query: str, method: str, sources: Sequence[str] = config.SOURCES, k: int = config.DEFAULT_K,
-           filters: Filters | None = None, snippets: bool = True) -> SearchResponse:
-    """Search ``sources`` (each ranked and returned separately) with ranking ``method``."""
+           filters: Filters | None = None, snippets: bool = True, offset: int = 0) -> SearchResponse:
+    """Search ``sources`` (each ranked and returned separately) with ranking ``method``.
+
+    Each panel holds ranks ``offset`` to ``offset + k - 1`` (0-based); ``totals`` counts all matches.
+    """
     t0 = time.perf_counter()
     if method not in config.METHODS:
         raise ValueError(f"unknown method: {method}")
+    if offset < 0:
+        raise ValueError("offset must be >= 0")
     bad = [s for s in sources if s not in config.SOURCES]
     if bad:
         raise ValueError(f"unknown source: {bad[0]}")
@@ -155,11 +161,12 @@ def search(query: str, method: str, sources: Sequence[str] = config.SOURCES, k: 
     for s in config.SOURCES:
         if s not in sources:
             continue
-        r = _rank(engine, s, query, method, k, filters)
+        r = _rank(engine, s, query, method, offset + k, filters)
         totals[s] = r.total
         stems = r.plan.original_stems()
         store = engine.sources[s].store
-        panels[s] = [make_result(s, store.get(int(i)), float(sc), stems, snippets) for i, sc in zip(r.idx, r.scores)]
+        panels[s] = [make_result(s, store.get(int(i)), float(sc), stems, snippets)
+                     for i, sc in zip(r.idx[offset:], r.scores[offset:])]
         if method == "synonyms":
             expanded = r.plan.expanded_terms
         elif method == "rm3":
@@ -170,7 +177,7 @@ def search(query: str, method: str, sources: Sequence[str] = config.SOURCES, k: 
             if surf not in seen:
                 seen.append(surf)
         expanded = seen[:6]
-    return SearchResponse(query, method, expanded, int((time.perf_counter() - t0) * 1000), panels, totals)
+    return SearchResponse(query, method, expanded, int((time.perf_counter() - t0) * 1000), panels, totals, offset)
 
 
 def rank_fiqa_dev(query: str, method: str, weight: float | None = None, k: int = 10,

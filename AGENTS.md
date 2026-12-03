@@ -127,7 +127,7 @@ Use these everywhere (indexes, API, run files, qrels):
 
 ### API contract
 
-- `GET /search?q=&method=bm25_tuned&sources=glossary,fiqa,tenk&k=3&company=&items=` → `{ query, method, expanded_terms: [], took_ms, totals: { glossary, fiqa, tenk }, panels: { glossary: [Result], fiqa: [Result], tenk: [Result] } }`. `method` is one of `bm25, bm25_tuned, synonyms, rm3` (`tfidf` is evaluation-only, 422). `company` (ticker) and `items` (`1,1A,7`) filter the filings panel only. `totals` = number of matching docs per source; unrequested sources return `[]`/0.
+- `GET /search?q=&method=bm25_tuned&sources=glossary,fiqa,tenk&k=3&company=&items=&offset=0` → `{ query, method, expanded_terms: [], took_ms, totals: { glossary, fiqa, tenk }, offset, panels: { glossary: [Result], fiqa: [Result], tenk: [Result] } }`. `method` is one of `bm25, bm25_tuned, synonyms, rm3` (`tfidf` is evaluation-only, 422). `company` (ticker) and `items` (`1,1A,7`) filter the filings panel only. `totals` = number of matching docs per source; unrequested sources return `[]`/0. `offset` pages each panel (ranks `offset`..`offset+k-1`); `offset + k` is capped at 1000 (422 above).
 - `Result` = `{ id, title, snippet_html, score, meta }`. `meta`: glossary `{ slug }`; fiqa `{ post_id, question }`; tenk `{ cik, company, ticker, year, item, item_label, passage, passage_count }`.
 - `GET /document/{id}?q=&method=` → `{ id, source, title, text_html, meta, prev_id, next_id, explain: [{ term, tf, score, score_share, expanded }], total_score }` (`prev_id`/`next_id` only for 10-K passages)
 - `GET /sources` → one entry per collection: key, name, description, size, years, license, url, used_as

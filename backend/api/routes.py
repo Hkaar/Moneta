@@ -17,6 +17,7 @@ from moneta.text import record_text
 
 router = APIRouter()
 VALID_ITEMS = set(config.ITEM_ORDER)
+MAX_RESULTS = 1000  # deepest rank a client can page to (offset + k)
 
 
 def _csv(value: str) -> list[str]:
@@ -31,6 +32,7 @@ def search_route(
     k: Annotated[int, Query(ge=1, le=20)] = config.DEFAULT_K,
     company: str = "",
     items: str = "",
+    offset: Annotated[int, Query(ge=0)] = 0,
 ) -> dict:
     """Search the requested sources; each panel is ranked separately."""
     q = q.strip()
@@ -43,7 +45,9 @@ def search_route(
         raise HTTPException(422, f"sources must be a non-empty subset of {', '.join(config.SOURCES)}")
     if any(i not in VALID_ITEMS for i in its):
         raise HTTPException(422, "items must be a subset of 1, 1A, 7")
-    r = search(q, method, srcs, k, Filters(company.strip() or None, tuple(its)))
+    if offset + k > MAX_RESULTS:
+        raise HTTPException(422, f"offset + k must be at most {MAX_RESULTS}")
+    r = search(q, method, srcs, k, Filters(company.strip() or None, tuple(its)), offset=offset)
     return asdict(r)
 
 
