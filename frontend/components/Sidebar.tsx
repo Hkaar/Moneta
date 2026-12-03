@@ -96,9 +96,9 @@ export function Sidebar() {
         <button
           type="button"
           className="tour-trigger"
-          onClick={() => {
+          onClick={(event) => {
             setOpen(false);
-            tour.open();
+            tour.open(event.currentTarget);
           }}
         >
           <span className="nav-index" aria-hidden="true">
