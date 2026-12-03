@@ -18,7 +18,15 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable} ${cinzel.variable}`}>
       <body>
         <Sidebar />
-        <div className="main">{children}</div>
+        <div className="main">
+          {children}
+          <p className="disclaimer disclaimer-mobile">
+            <span className="badge-glyph" aria-hidden="true">
+              !
+            </span>
+            Educational project. Not financial advice.
+          </p>
+        </div>
       </body>
     </html>
   );

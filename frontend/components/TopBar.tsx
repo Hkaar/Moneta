@@ -7,7 +7,7 @@ export function TopBar({ crumb, status, live = false }: { crumb: string; status:
       <span className="crumb">{crumb}</span>
       <span className="status" role="status" aria-live={live ? "polite" : "off"}>
         <span className="dot" aria-hidden="true" />
-        {status}
+        {typeof status === "string" ? status.replaceAll(" | ", "  |  ") : status}
       </span>
     </header>
   );

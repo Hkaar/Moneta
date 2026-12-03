@@ -20,20 +20,24 @@ export function Sidebar() {
   return (
     <aside className="sidebar" data-open={open ? "true" : "false"}>
       <div className="mobile-bar">
-        <button
-          type="button"
-          className="icon-btn"
-          aria-label={open ? "Close navigation" : "Open navigation"}
-          aria-expanded={open}
-          aria-controls="site-nav"
-          onClick={() => setOpen((value) => !value)}
-        >
-          <span aria-hidden="true">{open ? "×" : "≡"}</span>
-        </button>
-        <Link href="/" className="logo-link" aria-label="Moneta home">
-          <Logo />
-        </Link>
-        <span className="crumb">{crumbFor(pathname)}</span>
+        <div className="mobile-bar-left">
+          <button
+            type="button"
+            className="icon-btn"
+            aria-label={open ? "Close navigation" : "Open navigation"}
+            aria-expanded={open}
+            aria-controls="site-nav"
+            onClick={() => setOpen((value) => !value)}
+          >
+            <svg width="16" height="12" viewBox="0 0 16 12" fill="none" aria-hidden="true">
+              <path d="M1 1h14M1 6h14M1 11h14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+            </svg>
+          </button>
+          <Link href="/" className="logo-link" aria-label="Moneta home">
+            <Logo />
+          </Link>
+        </div>
+        <span className="crumb">{crumbFor(pathname).replace("/ moneta ", "")}</span>
       </div>
 
       <div className="sidebar-body" id="site-nav">
@@ -44,12 +48,12 @@ export function Sidebar() {
           <p className="brand-tag">/ learn the market by searching</p>
         </div>
 
-        <Link href="/" className="btn btn-outline new-search">
+        <Link href="/" className="btn btn-outline new-search" onClick={() => setOpen(false)}>
           + New search
         </Link>
 
-        <nav aria-label="Primary">
-          <p className="label nav-group">/ navigate</p>
+        <nav className="nav-group" aria-label="Primary">
+          <p className="nav-label">/ navigate</p>
           <ul className="nav-list">
             {NAV_ITEMS.map((item) => {
               const active = isActive(pathname, item.href);
@@ -77,7 +81,7 @@ export function Sidebar() {
             </span>
             <span>{FOOTER_NOTE}</span>
           </p>
-          <p className="version">v0.1 | ir course project</p>
+          <p className="version">{"v0.1  |  ir course project"}</p>
         </div>
       </div>
     </aside>

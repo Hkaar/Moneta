@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { Chevron } from "./Chevron";
 import { METHOD_OPTIONS } from "@/lib/static";
 import { usePopover } from "@/lib/hooks";
 import { hrefFor, type ResultsState } from "@/lib/url";
@@ -10,6 +11,7 @@ import type { Method } from "@/lib/types";
 export function SearchOptions({ state }: { state: ResultsState }) {
   const router = useRouter();
   const { open, setOpen, rootRef, buttonRef } = usePopover();
+  const current = METHOD_OPTIONS.find((o) => o.value === state.method) ?? METHOD_OPTIONS[1];
 
   function pickMethod(method: Method) {
     router.push(hrefFor({ ...state, method }), { scroll: false });
@@ -24,45 +26,52 @@ export function SearchOptions({ state }: { state: ResultsState }) {
       <button
         type="button"
         ref={buttonRef}
-        className="btn btn-outline trigger"
+        className="trigger"
         aria-expanded={open}
         aria-controls="search-options"
         onClick={() => setOpen(!open)}
       >
         Search options
+        <Chevron />
       </button>
       {open && (
         <div className="popover" id="search-options">
           <div className="popover-head">
-            <p className="label">/ search options</p>
-            <span className="badge">demo</span>
+            <span className="popover-title">/ search options</span>
+            <span>demo</span>
           </div>
-          <p className="label">Ranking method</p>
-          <div role="listbox" aria-label="Ranking method" className="option-list">
-            {METHOD_OPTIONS.map((option) => {
-              const selected = state.method === option.value;
-              return (
-                <button
-                  key={option.value}
-                  type="button"
-                  role="option"
-                  aria-selected={selected}
-                  className="option"
-                  onClick={() => pickMethod(option.value)}
-                >
-                  <span>{option.label}</span>
-                  {selected && <span aria-hidden="true">✓</span>}
-                </button>
-              );
-            })}
+          <div className="dialog-field">
+            <span className="field-label" id="method-label">
+              Ranking method
+            </span>
+            <div className="select select-active" aria-hidden="true">
+              <span className="select-value">{current.label}</span>
+              <Chevron />
+            </div>
+            <div role="listbox" aria-labelledby="method-label" className="menu">
+              {METHOD_OPTIONS.map((option) => {
+                const selected = state.method === option.value;
+                return (
+                  <button
+                    key={option.value}
+                    type="button"
+                    role="option"
+                    aria-selected={selected}
+                    className="menu-option"
+                    onClick={() => pickMethod(option.value)}
+                  >
+                    <span>{option.label}</span>
+                    {selected && (
+                      <span className="menu-check" aria-hidden="true">
+                        ✓
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
           </div>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={state.scores}
-            className="switch"
-            onClick={toggleScores}
-          >
+          <button type="button" role="switch" aria-checked={state.scores} className="switch" onClick={toggleScores}>
             <span className="switch-track" aria-hidden="true" />
             <span>Show scores</span>
           </button>

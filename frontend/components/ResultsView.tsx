@@ -93,6 +93,7 @@ export function ResultsView() {
   const failed = current?.failed === true;
   const slow = waiting && slowKey === key;
 
+  const noMatches = shown !== undefined && shown.totals.glossary + shown.totals.fiqa + shown.totals.tenk === 0;
   const selected = SOURCES.filter((s) => state.sources.includes(s));
   const companyName = companyList.find((c) => c.ticker === state.company)?.name ?? state.company;
 
@@ -120,41 +121,54 @@ export function ResultsView() {
       <TopBar crumb="/ moneta / search / results" status={status} />
       <div className="content">
         <div className="column">
-          <div className="search-row">
-            <SearchBar key={state.q} initialValue={state.q} onSubmit={(q) => go({ ...state, q, doc: "" })} />
-            <FilterMenu state={state} companies={companyList} />
-            <SearchOptions state={state} />
-          </div>
+          <div className="results-head">
+            <div className="search-row">
+              <SearchBar
+                key={state.q}
+                size="compact"
+                initialValue={state.q}
+                onSubmit={(q) => go({ ...state, q, doc: "" })}
+              />
+              <div className="options-row">
+                <FilterMenu state={state} companies={companyList} />
+                <SearchOptions state={state} />
+              </div>
+            </div>
 
-          <fieldset className="search-in">
-            <legend>search in:</legend>
-            {SOURCES.map((source) => {
-              const checked = state.sources.includes(source);
-              return (
-                <label key={source} className="check">
-                  <input
-                    type="checkbox"
-                    checked={checked}
-                    disabled={checked && state.sources.length === 1}
-                    onChange={() => toggleSource(source)}
-                  />
-                  {SOURCE_CHECK_LABEL[source]}
-                </label>
-              );
-            })}
-          </fieldset>
+            <div className="search-in" role="group" aria-labelledby="search-in-label">
+              <span id="search-in-label" className="label">
+                search in:
+              </span>
+              {SOURCES.map((source) => {
+                const checked = state.sources.includes(source);
+                return (
+                  <label key={source} className="check">
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      disabled={checked && state.sources.length === 1}
+                      onChange={() => toggleSource(source)}
+                    />
+                    {SOURCE_CHECK_LABEL[source]}
+                  </label>
+                );
+              })}
+            </div>
 
-          {state.q === "" && <p className="muted-line">Type a question to search the three sources.</p>}
+            {state.q === "" && <p className="muted-line">Type a question to search the three sources.</p>}
 
-          {state.q !== "" && (
-            <>
-              <p className="meta-line">
-                <span>{`${selected.length} sources searched`}</span>
-                {shown && <span>{seconds(shown.took_ms)}</span>}
-                {shown && shown.expanded_terms.length > 0 && (
-                  <span className="also">
-                    also searched:
-                    {shown.expanded_terms.map((term) => (
+            {state.q !== "" && (
+              <>
+                <p className="meta-line">
+                  <span>
+                    {noMatches
+                      ? "0 sources matched"
+                      : `${selected.length} sources searched`}
+                    {shown ? `  |  ${seconds(shown.took_ms)}` : ""}
+                    {shown && shown.expanded_terms.length > 0 ? "  |  also searched:" : ""}
+                  </span>
+                  {shown &&
+                    shown.expanded_terms.map((term) => (
                       <span key={term} className="chip">
                         {term}
                         <button
@@ -167,55 +181,59 @@ export function ResultsView() {
                         </button>
                       </span>
                     ))}
-                  </span>
-                )}
-              </p>
+                </p>
 
-              {(state.company !== "" || state.items.length > 0) && (
-                <div className="filter-chips">
-                  <span className="label">filters:</span>
-                  {state.company !== "" && (
-                    <span className="chip">
-                      {`filings: ${companyName}`}
-                      <button
-                        type="button"
-                        className="chip-remove"
-                        aria-label="Remove company filter"
-                        onClick={() => go({ ...state, company: "" })}
-                      >
-                        ×
-                      </button>
-                    </span>
-                  )}
-                  {state.items.map((item) => (
-                    <span key={item} className="chip">
-                      {`filings: Item ${item} (${ITEM_LABEL[item]})`}
-                      <button
-                        type="button"
-                        className="chip-remove"
-                        aria-label={`Remove Item ${item} filter`}
-                        onClick={() => go({ ...state, items: state.items.filter((i) => i !== item) })}
-                      >
-                        ×
-                      </button>
+                {(state.company !== "" || state.items.length > 0) && (
+                  <div className="filter-chips">
+                    <span className="label">filters:</span>
+                    {state.company !== "" && (
+                      <span className="chip">
+                        {`filings: ${companyName}`}
+                        <button
+                          type="button"
+                          className="chip-remove"
+                          aria-label="Remove company filter"
+                          onClick={() => go({ ...state, company: "" })}
+                        >
+                          ×
+                        </button>
+                      </span>
+                    )}
+                    {state.items.map((item) => (
+                      <span key={item} className="chip">
+                        {`filings: Item ${item} (${ITEM_LABEL[item]})`}
+                        <button
+                          type="button"
+                          className="chip-remove"
+                          aria-label={`Remove Item ${item} filter`}
+                          onClick={() => go({ ...state, items: state.items.filter((i) => i !== item) })}
+                        >
+                          ×
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                )}
+
+                <nav className="jump" aria-label="Jump to panel">
+                  <span>jump to:</span>
+                  {selected.map((source, i) => (
+                    <span key={source} className="jump-item">
+                      {i > 0 && <span aria-hidden="true">{"| "}</span>}
+                      <a href={`#panel-${source}`}>{JUMP_LABEL[source]}</a>
                     </span>
                   ))}
-                </div>
-              )}
+                </nav>
+              </>
+            )}
+          </div>
 
-              <nav className="jump" aria-label="Jump to panel">
-                <span className="label">jump to:</span>
-                {selected.map((source) => (
-                  <a key={source} href={`#panel-${source}`}>
-                    {JUMP_LABEL[source]}
-                  </a>
-                ))}
-              </nav>
-
+          {state.q !== "" && (
+            <>
               {failed && (
                 <div className="error-row">
                   <p>Could not reach the search server.</p>
-                  <button type="button" className="btn" onClick={() => setAttempt((a) => a + 1)}>
+                  <button type="button" className="btn btn-outline" onClick={() => setAttempt((a) => a + 1)}>
                     Try again
                   </button>
                 </div>
@@ -225,7 +243,12 @@ export function ResultsView() {
                 <p className="muted-line">The server is waking up. This can take about a minute.</p>
               )}
 
-              {!failed && !shown && <div className="skeleton" aria-label="Searching" />}
+              {!failed && !shown && (
+                <div className="cards" aria-label="Searching">
+                  <div className="skeleton skeleton-card" />
+                  <div className="skeleton skeleton-card" />
+                </div>
+              )}
 
               {!failed &&
                 shown &&

@@ -7,6 +7,7 @@ import { TopBar } from "./TopBar";
 import { EXAMPLE_QUERIES, FOOTER_NOTE, HOME_SOURCE_COPY, SOURCE_NAMES } from "@/lib/static";
 import { getSources } from "@/lib/api";
 import { useLoadable } from "@/lib/hooks";
+import { stagger } from "@/lib/motion";
 import { searchHref } from "@/lib/url";
 import { SOURCES } from "@/lib/types";
 
@@ -45,17 +46,23 @@ export function HomeView() {
     <>
       <TopBar crumb="/ moneta / search" status={status} />
       <div className="content">
-        <div className="column">
+        <div className="column column-home">
           <section className="hero" aria-labelledby="hero-title">
-            <h1 id="hero-title">
-              <span className="marker">Learn investing</span> by searching real answers and real filings.
+            <h1 id="hero-title" className="h1" style={stagger(0)}>
+              <span className="marker">Learn investing</span> by searching
+              <br />
+              real answers and real filings.
             </h1>
-            <p className="hero-lead">
+            <p className="lead" style={stagger(1)}>
               Ask a finance question in plain words. We search a glossary, investor answers and annual reports, and show
               each source in its own panel.
             </p>
-            <SearchBar onSubmit={(q) => router.push(searchHref(q))} />
-            <ExampleChips queries={EXAMPLE_QUERIES} heading="/ try an example" />
+            <div style={stagger(2)}>
+              <SearchBar onSubmit={(q) => router.push(searchHref(q))} />
+            </div>
+            <div style={stagger(3)}>
+              <ExampleChips queries={EXAMPLE_QUERIES} heading="/ try an example" />
+            </div>
           </section>
 
           <section className="section" id="how-it-works" aria-labelledby="how-title">
@@ -66,8 +73,8 @@ export function HomeView() {
               </h2>
             </div>
             <ol className="steps">
-              {STEPS.map((step) => (
-                <li key={step.index} className="step">
+              {STEPS.map((step, i) => (
+                <li key={step.index} className="step" style={stagger(i)}>
                   <p className="step-number">{`${step.index} /`}</p>
                   <h3 className="step-title">{step.title}</h3>
                   <p className="step-body">{step.body}</p>
@@ -84,8 +91,8 @@ export function HomeView() {
               </h2>
             </div>
             <div className="source-grid">
-              {SOURCES.map((key) => (
-                <article key={key} className="source-card">
+              {SOURCES.map((key, i) => (
+                <article key={key} className="source-card" style={stagger(i)}>
                   <p className="label">{HOME_SOURCE_COPY[key].label}</p>
                   <h3 className="source-title">{list?.find((s) => s.key === key)?.name ?? SOURCE_NAMES[key]}</h3>
                   <p className="source-body">{HOME_SOURCE_COPY[key].body}</p>
@@ -97,7 +104,7 @@ export function HomeView() {
 
           <footer className="site-foot">
             <p>{FOOTER_NOTE}</p>
-            <p className="mono">/ moneta | information retrieval course project</p>
+            <p className="mono">/ moneta  |  information retrieval course project</p>
           </footer>
         </div>
       </div>

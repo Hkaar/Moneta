@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { Chevron } from "./Chevron";
 import { ITEM_LABEL } from "@/lib/static";
 import { usePopover } from "@/lib/hooks";
 import { hrefFor, type ResultsState } from "@/lib/url";
@@ -44,45 +45,52 @@ export function FilterMenu({ state, companies }: { state: ResultsState; companie
       <button
         type="button"
         ref={buttonRef}
-        className="btn btn-outline trigger"
+        className="trigger"
         aria-expanded={open}
         aria-controls="filter-results"
         onClick={toggleOpen}
       >
         Filter results
         {active > 0 && <span className="count">{active}</span>}
+        <Chevron />
       </button>
       {open && (
         <div className="popover" id="filter-results">
           <div className="popover-head">
-            <p className="label">/ filter results</p>
-            <span className="muted mono">{active} active</span>
+            <span className="popover-title">/ filter results</span>
+            <span>{active} active</span>
           </div>
-          <p className="label">/ filings</p>
-          <label className="field-label" htmlFor="filter-company">
-            Company
-          </label>
-          <select
-            id="filter-company"
-            className="field"
-            value={draft.company}
-            onChange={(event) => setDraft((current) => ({ ...current, company: event.target.value }))}
-          >
-            <option value="">All companies</option>
-            {companies.map((company) => (
-              <option key={company.cik} value={company.ticker}>
-                {`${company.name} (${company.ticker})`}
-              </option>
-            ))}
-          </select>
-          <p className="label">Report section</p>
-          <div className="check-list">
-            {ITEMS.map((item) => (
-              <label key={item} className="check">
-                <input type="checkbox" checked={draft.items.includes(item)} onChange={() => toggleItem(item)} />
-                <span>{`Item ${item} · ${ITEM_LABEL[item]}`}</span>
-              </label>
-            ))}
+          <p className="popover-section">/ filings</p>
+          <div className="dialog-field">
+            <label className="field-label" htmlFor="filter-company">
+              Company
+            </label>
+            <div className="select">
+              <select
+                id="filter-company"
+                value={draft.company}
+                onChange={(event) => setDraft((current) => ({ ...current, company: event.target.value }))}
+              >
+                <option value="">All companies</option>
+                {companies.map((company) => (
+                  <option key={company.cik} value={company.ticker}>
+                    {`${company.name} (${company.ticker})`}
+                  </option>
+                ))}
+              </select>
+              <Chevron />
+            </div>
+          </div>
+          <div className="dialog-field">
+            <span className="field-label">Report section</span>
+            <div className="check-list">
+              {ITEMS.map((item) => (
+                <label key={item} className="check">
+                  <input type="checkbox" checked={draft.items.includes(item)} onChange={() => toggleItem(item)} />
+                  <span>{`Item ${item} · ${ITEM_LABEL[item]}`}</span>
+                </label>
+              ))}
+            </div>
           </div>
           <p className="popover-note">The definition and community answers panels are not filtered.</p>
           <div className="popover-foot">

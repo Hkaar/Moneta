@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Tag } from "./Tag";
 import { PANEL_NUMBER, PANEL_TITLE } from "@/lib/static";
+import { stagger } from "@/lib/motion";
 import { hrefFor, type ResultsState } from "@/lib/url";
 import type { SearchResponse, Source } from "@/lib/types";
 
@@ -14,6 +15,7 @@ function ResultCard({
   showScore,
   snippet,
   footer,
+  index,
 }: {
   href: string;
   heading: string;
@@ -22,9 +24,10 @@ function ResultCard({
   showScore: boolean;
   snippet: string;
   footer?: ReactNode;
+  index: number;
 }) {
   return (
-    <Link href={href} scroll={false} className="card-link">
+    <Link href={href} scroll={false} className="card-link" style={stagger(index)}>
       <article className="card">
         <div className="result-head">
           <h3 className={mono ? "result-title mono" : "result-title"}>{heading}</h3>
@@ -43,7 +46,17 @@ function countLabel(source: Source, shown: number, total: number): string {
   return `${shown} of ${total} results`;
 }
 
-function Panel({ source, state, data }: { source: Source; state: ResultsState; data: SearchResponse }) {
+function Panel({
+  source,
+  state,
+  data,
+  index,
+}: {
+  source: Source;
+  state: ResultsState;
+  data: SearchResponse;
+  index: number;
+}) {
   const total = data.totals[source];
   const scores = state.scores;
   const heading = `${source}-heading`;
@@ -53,9 +66,10 @@ function Panel({ source, state, data }: { source: Source; state: ResultsState; d
   if (source === "glossary") {
     const rows = data.panels.glossary.slice(0, 1);
     shown = rows.length;
-    cards = rows.map((r) => (
+    cards = rows.map((r, i) => (
       <ResultCard
         key={r.id}
+        index={i}
         href={hrefFor({ ...state, doc: r.id })}
         heading={r.title}
         mono={false}
@@ -68,9 +82,10 @@ function Panel({ source, state, data }: { source: Source; state: ResultsState; d
   } else if (source === "fiqa") {
     const rows = data.panels.fiqa;
     shown = rows.length;
-    cards = rows.map((r) => (
+    cards = rows.map((r, i) => (
       <ResultCard
         key={r.id}
+        index={i}
         href={hrefFor({ ...state, doc: r.id })}
         heading={r.title}
         mono
@@ -90,9 +105,10 @@ function Panel({ source, state, data }: { source: Source; state: ResultsState; d
   } else {
     const rows = data.panels.tenk;
     shown = rows.length;
-    cards = rows.map((r) => (
+    cards = rows.map((r, i) => (
       <ResultCard
         key={r.id}
+        index={i}
         href={hrefFor({ ...state, doc: r.id })}
         heading={r.title}
         mono
@@ -104,11 +120,11 @@ function Panel({ source, state, data }: { source: Source; state: ResultsState; d
   }
 
   return (
-    <section className="panel" id={`panel-${source}`} aria-labelledby={heading}>
+    <section className="panel" id={`panel-${source}`} aria-labelledby={heading} style={stagger(index)}>
       <header className="panel-head">
         <span className="panel-number mono">{PANEL_NUMBER[source]} /</span>
         <Tag source={source} />
-        <span className="muted mono">{countLabel(source, shown, total)}</span>
+        <span className="panel-count">{countLabel(source, shown, total)}</span>
       </header>
       <h2 id={heading} className="h2">
         {PANEL_TITLE[source]}
@@ -122,8 +138,8 @@ function Panel({ source, state, data }: { source: Source; state: ResultsState; d
 export function ResultPanels({ state, data }: { state: ResultsState; data: SearchResponse }) {
   return (
     <div className="panels">
-      {state.sources.map((source) => (
-        <Panel key={source} source={source} state={state} data={data} />
+      {state.sources.map((source, i) => (
+        <Panel key={source} source={source} state={state} data={data} index={i} />
       ))}
     </div>
   );

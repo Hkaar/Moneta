@@ -3,6 +3,7 @@
 import { TopBar } from "./TopBar";
 import { getEvaluation } from "@/lib/api";
 import { useLoadable } from "@/lib/hooks";
+import { stagger } from "@/lib/motion";
 import type { EvaluationRun } from "@/lib/types";
 
 /** Run labels shown with empty values when the published summary is missing. */
@@ -47,44 +48,40 @@ export function EvaluationView() {
           ? "test set | published numbers"
           : "no results yet";
 
+  const tiles = [
+    { label: "nDCG@10 · FiQA", value: formatScore(bestNdcg), note: bestNdcgRun ? `best run: ${bestNdcgRun}` : "n/a" },
+    { label: "P@5 · 10-K", value: formatScore(bestP5), note: bestP5Run ? `best run: ${bestP5Run}` : "n/a" },
+    { label: "Runs compared", value: String(runs.length), note: `${runs[0].run} to ${runs[runs.length - 1].run}` },
+    { label: "Test queries", value: testQueries === null ? "n/a" : String(testQueries), note: "Moneta-20 · 10-K" },
+  ];
+
   return (
     <>
       <TopBar crumb="/ moneta / evaluation" status={status} />
       <div className="content">
-        <div className="column">
-          <header>
-            <h1 className="section-title">How well does the search work?</h1>
-            <p className="hero-lead">We compared five ranking runs on the same test queries.</p>
+        <div className="column column-wide">
+          <header className="page-header">
+            <h1 className="page-title">How well does the search work?</h1>
+            <p className="lead">We compared five ranking runs on the same test queries.</p>
           </header>
 
-          <section className="stats" aria-label="Headline numbers">
-            <div className="source-page-card">
-              <p className="label">nDCG@10 · FiQA</p>
-              <p className="stat-value">{formatScore(bestNdcg)}</p>
-              <p className="stat-caption">{bestNdcgRun ? `best run: ${bestNdcgRun}` : "n/a"}</p>
-            </div>
-            <div className="source-page-card">
-              <p className="label">P@5 · 10-K</p>
-              <p className="stat-value">{formatScore(bestP5)}</p>
-              <p className="stat-caption">{bestP5Run ? `best run: ${bestP5Run}` : "n/a"}</p>
-            </div>
-            <div className="source-page-card">
-              <p className="label">Runs compared</p>
-              <p className="stat-value">{runs.length}</p>
-              <p className="stat-caption">{`${runs[0].run} to ${runs[runs.length - 1].run}`}</p>
-            </div>
-            <div className="source-page-card">
-              <p className="label">Test queries</p>
-              <p className="stat-value">{testQueries ?? "n/a"}</p>
-              <p className="stat-caption">Moneta-20 · 10-K</p>
-            </div>
+          <section className="tiles" aria-label="Headline numbers">
+            {tiles.map((tile, i) => (
+              <div key={tile.label} className="tile" style={stagger(i)}>
+                <p className="label">{tile.label}</p>
+                <p className="tile-value">{tile.value}</p>
+                <p className="label">{tile.note}</p>
+              </div>
+            ))}
           </section>
 
-          <section aria-labelledby="runs-title">
-            <p className="label">/ runs</p>
-            <h2 id="runs-title" className="section-title">
-              Which run works best?
-            </h2>
+          <section className="section" aria-labelledby="runs-title">
+            <div className="section-head">
+              <p className="label">/ runs</p>
+              <h2 id="runs-title" className="h2">
+                Which run works best?
+              </h2>
+            </div>
             <div className="table-wrap">
               <table className="data-table">
                 <thead>
@@ -103,9 +100,9 @@ export function EvaluationView() {
                 <tbody>
                   {runs.map((r) => (
                     <tr key={r.run}>
-                      <td>{r.run}</td>
-                      <td>{r.label}</td>
-                      <td>{r.description}</td>
+                      <td className="cell-run">{r.run}</td>
+                      <td className="cell-method">{r.label}</td>
+                      <td className="cell-desc">{r.description}</td>
                       <td className={r.ndcg10_fiqa !== null && r.ndcg10_fiqa === bestNdcg ? "num best" : "num"}>
                         {formatScore(r.ndcg10_fiqa)}
                       </td>
@@ -120,19 +117,26 @@ export function EvaluationView() {
             {summary === null && <p className="muted-line">Results are not published yet.</p>}
           </section>
 
-          <section aria-labelledby="metrics-title">
-            <p className="label">/ metrics</p>
-            <h2 id="metrics-title" className="section-title">
-              What do these numbers mean?
-            </h2>
-            <div className="source-page-card">
-              <h3 className="h3">nDCG@10</h3>
-              <p>
-                How good the top 10 results are, giving more credit to relevant answers ranked higher. 1.000 is perfect.
-              </p>
-              <h3 className="h3">P@5</h3>
-              <p>Precision at 5: the share of the first 5 results that are relevant.</p>
+          <section className="section" aria-labelledby="metrics-title">
+            <div className="section-head">
+              <p className="label">/ metrics</p>
+              <h2 id="metrics-title" className="h2">
+                What do these numbers mean?
+              </h2>
             </div>
+            <dl className="metric-notes">
+              <div className="metric-note">
+                <dt className="metric-name">nDCG@10</dt>
+                <dd>
+                  How good the top 10 results are, giving more credit to relevant answers ranked higher. 1.000 is
+                  perfect.
+                </dd>
+              </div>
+              <div className="metric-note">
+                <dt className="metric-name">P@5</dt>
+                <dd>Precision at 5: the share of the first 5 results that are relevant.</dd>
+              </div>
+            </dl>
           </section>
         </div>
       </div>
