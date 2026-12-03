@@ -60,13 +60,16 @@ export function DocPanel({
   const [reply, setReply] = useState<Reply | null>(null);
 
   const [closing, setClosing] = useState(false);
+  const closeTimer = useRef<number | undefined>(undefined);
 
   const close = () => {
-    if (closing) return;
+    if (closeTimer.current !== undefined) return;
     setClosing(true);
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    window.setTimeout(() => router.replace(closeHref, { scroll: false }), reduce ? 0 : CLOSE_MS);
+    closeTimer.current = window.setTimeout(() => router.replace(closeHref, { scroll: false }), reduce ? 0 : CLOSE_MS);
   };
+
+  useEffect(() => () => window.clearTimeout(closeTimer.current), []);
 
   useEffect(() => {
     closeRef.current = close;

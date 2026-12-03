@@ -874,7 +874,7 @@ mark {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   transform-origin: top right;
-  animation: pop-in var(--dur-2) var(--ease) both;
+  animation: pop-in var(--dur-2) var(--ease) backwards;
 }
 
 .popover-head {
@@ -1150,7 +1150,7 @@ mark {
 }
 
 .meta-line .chip {
-  animation: pop-in var(--dur-2) var(--ease) both;
+  animation: pop-in var(--dur-2) var(--ease) backwards;
   white-space: nowrap;
 }
 
@@ -1190,7 +1190,7 @@ mark {
 }
 
 .filter-chips .chip {
-  animation: pop-in var(--dur-2) var(--ease) both;
+  animation: pop-in var(--dur-2) var(--ease) backwards;
 }
 
 .error-row {
@@ -1320,7 +1320,7 @@ mark {
   inset: 0;
   z-index: 40;
   background: var(--scrim);
-  animation: fade-in var(--dur-3) var(--ease) both;
+  animation: fade-in var(--dur-3) var(--ease) backwards;
 }
 
 .doc-panel {
@@ -1336,7 +1336,7 @@ mark {
   overflow-y: auto;
   background: var(--bg);
   border-left: 1px solid var(--border);
-  animation: slide-in var(--dur-3) var(--ease) both;
+  animation: slide-in var(--dur-3) var(--ease) backwards;
 }
 
 .is-closing .scrim {
@@ -1373,7 +1373,7 @@ mark {
   flex-direction: column;
   gap: 16px;
   padding: 24px 32px;
-  animation: rise var(--dur-3) var(--ease) both;
+  animation: rise var(--dur-3) var(--ease) backwards;
 }
 
 .doc-heading {
@@ -1514,7 +1514,7 @@ mark {
   height: 100%;
   background: var(--accent);
   transform-origin: left center;
-  animation: grow var(--dur-3) var(--ease) both;
+  animation: grow var(--dur-3) var(--ease) backwards;
   animation-delay: calc(var(--i, 0) * 60ms + 200ms);
 }
 
@@ -1849,7 +1849,7 @@ mark {
   .dataset-card,
   .cards > *,
   .empty-card {
-    animation: rise var(--dur-3) var(--ease) both;
+    animation: rise var(--dur-3) var(--ease) backwards;
     animation-delay: calc(var(--i, 0) * 70ms);
   }
 
@@ -1858,11 +1858,11 @@ mark {
   }
 
   .marker {
-    animation: sweep 700ms var(--ease) 350ms both;
+    animation: sweep 700ms var(--ease) 350ms backwards;
   }
 
   .topbar {
-    animation: fade-in var(--dur-3) var(--ease) both;
+    animation: fade-in var(--dur-3) var(--ease) backwards;
   }
 }
 
@@ -1921,7 +1921,7 @@ mark {
 
   .sidebar[data-open="true"] .sidebar-body {
     display: flex;
-    animation: pop-in var(--dur-2) var(--ease) both;
+    animation: pop-in var(--dur-2) var(--ease) backwards;
   }
 
   .sidebar-body .brand-block {
