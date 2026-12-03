@@ -58,7 +58,7 @@ export function AboutView() {
                   <a className="mono-link" href={source.url} target="_blank" rel="noopener noreferrer">
                     Open the original dataset →
                   </a>
-                  <span className="dataset-url">{source.url.replace(/^https?:\/\//, "")}</span>
+                  <span className="dataset-url">{source.url.replace(/^https?:\/\/(www\.)?/, "")}</span>
                 </div>
               </article>
             ))}

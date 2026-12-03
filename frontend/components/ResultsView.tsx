@@ -215,6 +215,7 @@ export function ResultsView() {
                   </div>
                 )}
 
+                {!noMatches && (
                 <nav className="jump" aria-label="Jump to panel">
                   <span>jump to:</span>
                   {selected.map((source, i) => (
@@ -224,6 +225,7 @@ export function ResultsView() {
                     </span>
                   ))}
                 </nav>
+                )}
               </>
             )}
           </div>
