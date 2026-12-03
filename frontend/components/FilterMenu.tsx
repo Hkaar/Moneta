@@ -36,7 +36,7 @@ export function FilterMenu({ state, companies }: { state: ResultsState; companie
   }
 
   function apply() {
-    router.push(hrefFor({ ...state, company: draft.company, items: draft.items }), { scroll: false });
+    router.push(hrefFor({ ...state, company: draft.company, items: draft.items, page: 1 }), { scroll: false });
     setOpen(false);
   }
 

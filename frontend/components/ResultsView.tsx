@@ -12,8 +12,21 @@ import { TopBar } from "./TopBar";
 import { getCompanies, search } from "@/lib/api";
 import { useLoadable } from "@/lib/hooks";
 import { ITEM_LABEL, JUMP_LABEL, SOURCE_CHECK_LABEL } from "@/lib/static";
-import { DEFAULT_METHOD, hrefFor, parseState, type ResultsState } from "@/lib/url";
-import { SOURCES, type Method, type Company, type SearchResponse, type Source, type TenkItem } from "@/lib/types";
+import {
+  DEFAULT_METHOD,
+  PAGE_SIZE,
+  hrefFor,
+  parseState,
+  type ResultsState,
+} from "@/lib/url";
+import {
+  SOURCES,
+  type Method,
+  type Company,
+  type SearchResponse,
+  type Source,
+  type TenkItem,
+} from "@/lib/types";
 
 const SLOW_AFTER_MS = 6000;
 
@@ -24,6 +37,8 @@ interface SearchKey {
   sources: Source[];
   company: string;
   items: TenkItem[];
+  view: Source | "";
+  page: number;
   attempt: number;
 }
 
@@ -42,7 +57,8 @@ export function ResultsView() {
   const router = useRouter();
   const state: ResultsState = parseState(useSearchParams());
   const companies = useLoadable(getCompanies);
-  const companyList: Company[] = companies.status === "ready" ? companies.data : [];
+  const companyList: Company[] =
+    companies.status === "ready" ? companies.data : [];
 
   const [attempt, setAttempt] = useState(0);
   const [reply, setReply] = useState<Reply | null>(null);
@@ -54,6 +70,8 @@ export function ResultsView() {
     sources: state.sources,
     company: state.company,
     items: state.items,
+    view: state.view,
+    page: state.page,
     attempt,
   } satisfies SearchKey);
 
@@ -66,8 +84,9 @@ export function ResultsView() {
       {
         q: request.q,
         method: request.method,
-        sources: request.sources,
-        k: 3,
+        sources: request.view ? [request.view] : request.sources,
+        k: request.view ? PAGE_SIZE : 3,
+        offset: request.view ? (request.page - 1) * PAGE_SIZE : 0,
         company: request.company || undefined,
         items: request.items,
       },
@@ -88,14 +107,23 @@ export function ResultsView() {
 
   // Keep the last answer on screen while a changed request is in flight; only the current key's failure is shown.
   const current = reply?.key === key ? reply : undefined;
-  const shown = reply?.data;
+  // Keep the last answer on screen while a changed request loads, but not across overview <-> single-source views.
+  const shown =
+    reply &&
+    (reply.key === key ||
+      (JSON.parse(reply.key) as SearchKey).view === state.view)
+      ? reply.data
+      : undefined;
   const waiting = current === undefined;
   const failed = current?.failed === true;
   const slow = waiting && slowKey === key;
 
-  const noMatches = shown !== undefined && shown.totals.glossary + shown.totals.fiqa + shown.totals.tenk === 0;
+  const noMatches =
+    shown !== undefined &&
+    shown.totals.glossary + shown.totals.fiqa + shown.totals.tenk === 0;
   const selected = SOURCES.filter((s) => state.sources.includes(s));
-  const companyName = companyList.find((c) => c.ticker === state.company)?.name ?? state.company;
+  const companyName =
+    companyList.find((c) => c.ticker === state.company)?.name ?? state.company;
 
   const status = failed
     ? "offline"
@@ -105,8 +133,10 @@ export function ResultsView() {
         : `${selected.length} sources | ${seconds(shown.took_ms)}`
       : "searching…";
 
+  /** Any change to the query, sources or filters starts again at page 1 of that view. */
   function go(next: ResultsState) {
-    router.push(hrefFor(next), { scroll: false });
+    const view = next.view && next.sources.includes(next.view) ? next.view : "";
+    router.push(hrefFor({ ...next, view, page: 1 }), { scroll: false });
   }
 
   function toggleSource(source: Source) {
@@ -135,27 +165,37 @@ export function ResultsView() {
               </div>
             </div>
 
-            <div className="search-in" role="group" aria-labelledby="search-in-label">
-              <span id="search-in-label" className="label">
-                search in:
-              </span>
-              {SOURCES.map((source) => {
-                const checked = state.sources.includes(source);
-                return (
-                  <label key={source} className="check">
-                    <input
-                      type="checkbox"
-                      checked={checked}
-                      disabled={checked && state.sources.length === 1}
-                      onChange={() => toggleSource(source)}
-                    />
-                    {SOURCE_CHECK_LABEL[source]}
-                  </label>
-                );
-              })}
-            </div>
+            {!state.view && (
+              <div
+                className="search-in"
+                role="group"
+                aria-labelledby="search-in-label"
+              >
+                <span id="search-in-label" className="label">
+                  search in:
+                </span>
+                {SOURCES.map((source) => {
+                  const checked = state.sources.includes(source);
+                  return (
+                    <label key={source} className="check">
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        disabled={checked && state.sources.length === 1}
+                        onChange={() => toggleSource(source)}
+                      />
+                      {SOURCE_CHECK_LABEL[source]}
+                    </label>
+                  );
+                })}
+              </div>
+            )}
 
-            {state.q === "" && <p className="muted-line">Type a question to search the three sources.</p>}
+            {state.q === "" && (
+              <p className="muted-line">
+                Type a question to search the three sources.
+              </p>
+            )}
 
             {state.q !== "" && (
               <>
@@ -163,9 +203,11 @@ export function ResultsView() {
                   <span>
                     {noMatches
                       ? "0 sources matched"
-                      : `${selected.length} sources searched`}
+                      : `${state.view ? 1 : selected.length} ${state.view ? "source" : "sources"} searched`}
                     {shown ? `  |  ${seconds(shown.took_ms)}` : ""}
-                    {shown && shown.expanded_terms.length > 0 ? "  |  also searched:" : ""}
+                    {shown && shown.expanded_terms.length > 0
+                      ? "  |  also searched:"
+                      : ""}
                   </span>
                   {shown &&
                     shown.expanded_terms.map((term) => (
@@ -175,7 +217,9 @@ export function ResultsView() {
                           type="button"
                           className="chip-remove"
                           aria-label={`Remove ${term} from the search`}
-                          onClick={() => go({ ...state, method: DEFAULT_METHOD })}
+                          onClick={() =>
+                            go({ ...state, method: DEFAULT_METHOD })
+                          }
                         >
                           ×
                         </button>
@@ -206,7 +250,12 @@ export function ResultsView() {
                           type="button"
                           className="chip-remove"
                           aria-label={`Remove Item ${item} filter`}
-                          onClick={() => go({ ...state, items: state.items.filter((i) => i !== item) })}
+                          onClick={() =>
+                            go({
+                              ...state,
+                              items: state.items.filter((i) => i !== item),
+                            })
+                          }
                         >
                           ×
                         </button>
@@ -215,16 +264,16 @@ export function ResultsView() {
                   </div>
                 )}
 
-                {!noMatches && (
-                <nav className="jump" aria-label="Jump to panel">
-                  <span>jump to:</span>
-                  {selected.map((source, i) => (
-                    <span key={source} className="jump-item">
-                      {i > 0 && <span aria-hidden="true">{"| "}</span>}
-                      <a href={`#panel-${source}`}>{JUMP_LABEL[source]}</a>
-                    </span>
-                  ))}
-                </nav>
+                {!noMatches && !state.view && (
+                  <nav className="jump" aria-label="Jump to panel">
+                    <span>jump to:</span>
+                    {selected.map((source, i) => (
+                      <span key={source} className="jump-item">
+                        {i > 0 && <span aria-hidden="true">{"| "}</span>}
+                        <a href={`#panel-${source}`}>{JUMP_LABEL[source]}</a>
+                      </span>
+                    ))}
+                  </nav>
                 )}
               </>
             )}
@@ -235,14 +284,20 @@ export function ResultsView() {
               {failed && (
                 <div className="error-row">
                   <p>Could not reach the search server.</p>
-                  <button type="button" className="btn btn-outline" onClick={() => setAttempt((a) => a + 1)}>
+                  <button
+                    type="button"
+                    className="btn btn-outline"
+                    onClick={() => setAttempt((a) => a + 1)}
+                  >
                     Try again
                   </button>
                 </div>
               )}
 
               {!failed && waiting && !shown && slow && (
-                <p className="muted-line">The server is waking up. This can take about a minute.</p>
+                <p className="muted-line">
+                  The server is waking up. This can take about a minute.
+                </p>
               )}
 
               {!failed && !shown && (
@@ -254,7 +309,10 @@ export function ResultsView() {
 
               {!failed &&
                 shown &&
-                (shown.totals.glossary + shown.totals.fiqa + shown.totals.tenk === 0 ? (
+                (shown.totals.glossary +
+                  shown.totals.fiqa +
+                  shown.totals.tenk ===
+                0 ? (
                   <NoResults />
                 ) : (
                   <ResultPanels state={state} data={shown} />
@@ -264,7 +322,14 @@ export function ResultsView() {
         </div>
       </div>
 
-      {state.doc !== "" && <DocPanel key={state.doc} docId={state.doc} state={state} results={shown} />}
+      {state.doc !== "" && (
+        <DocPanel
+          key={state.doc}
+          docId={state.doc}
+          state={state}
+          results={shown}
+        />
+      )}
     </>
   );
 }

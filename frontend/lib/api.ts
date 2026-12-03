@@ -38,6 +38,9 @@ export function search(params: SearchParams, signal?: AbortSignal): Promise<Sear
     sources: params.sources.join(","),
     k: String(params.k),
   });
+  if (params.offset) {
+    qs.set("offset", String(params.offset));
+  }
   if (params.company) {
     qs.set("company", params.company);
   }

@@ -8,7 +8,14 @@ import { getDocument } from "@/lib/api";
 import { SOURCE_NOUN } from "@/lib/static";
 import { stagger } from "@/lib/motion";
 import { hrefFor, type ResultsState } from "@/lib/url";
-import { SOURCES, type DocumentResponse, type Method, type ResultBase, type SearchResponse, type Source } from "@/lib/types";
+import {
+  SOURCES,
+  type DocumentResponse,
+  type Method,
+  type ResultBase,
+  type SearchResponse,
+  type Source,
+} from "@/lib/types";
 
 const CLOSE_MS = 220;
 
@@ -19,8 +26,13 @@ interface Reply {
 }
 
 /** Result list the panel was opened from, so "result i of n" matches what the user sees. */
-function listFor(results: SearchResponse, source: Source): ResultBase[] {
-  if (source === "glossary") return results.panels.glossary.slice(0, 1);
+function listFor(
+  results: SearchResponse,
+  source: Source,
+  full: boolean,
+): ResultBase[] {
+  if (source === "glossary" && !full)
+    return results.panels.glossary.slice(0, 1);
   return results.panels[source];
 }
 
@@ -65,8 +77,13 @@ export function DocPanel({
   const close = () => {
     if (closeTimer.current !== undefined) return;
     setClosing(true);
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    closeTimer.current = window.setTimeout(() => router.replace(closeHref, { scroll: false }), reduce ? 0 : CLOSE_MS);
+    const reduce = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    closeTimer.current = window.setTimeout(
+      () => router.replace(closeHref, { scroll: false }),
+      reduce ? 0 : CLOSE_MS,
+    );
   };
 
   useEffect(() => () => window.clearTimeout(closeTimer.current), []);
@@ -83,14 +100,18 @@ export function DocPanel({
         if (!controller.signal.aborted) setReply({ key: requestKey, doc });
       },
       () => {
-        if (!controller.signal.aborted) setReply({ key: requestKey, failed: true });
+        if (!controller.signal.aborted)
+          setReply({ key: requestKey, failed: true });
       },
     );
     return () => controller.abort();
   }, [requestKey]);
 
   useEffect(() => {
-    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const opener =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     closeButton.current?.focus();
@@ -110,24 +131,47 @@ export function DocPanel({
 
   const prefix = docId.split(":")[0];
   const source = SOURCES.find((s) => s === prefix);
-  const rows = source && results ? listFor(results, source) : [];
+  const rows =
+    source && results ? listFor(results, source, state.view === source) : [];
   const index = rows.findIndex((r) => r.id === docId);
 
   return (
     <div className={closing ? "is-closing" : undefined}>
       <div className="scrim" onClick={close} aria-hidden="true" />
-      <div className="doc-panel" role="dialog" aria-modal="true" aria-labelledby="doc-title">
+      <div
+        className="doc-panel"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="doc-title"
+      >
         <header className="doc-head">
           <button type="button" className="mono-link" onClick={close}>
             ← Back to results
           </button>
           <div className="doc-head-right">
             {index >= 0 && source && (
-              <span className="mono-meta">{`result ${index + 1} of ${rows.length}  |  ${SOURCE_NOUN[source]}`}</span>
+              <span className="mono-meta">{`result ${(results?.offset ?? 0) + index + 1} of ${state.view === source && results ? results.totals[source].toLocaleString("en-US") : rows.length}  |  ${SOURCE_NOUN[source]}`}</span>
             )}
-            <button ref={closeButton} type="button" className="icon-btn" aria-label="Close" onClick={close}>
-              <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-                <path d="M1 1l10 10M11 1L1 11" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+            <button
+              ref={closeButton}
+              type="button"
+              className="icon-btn"
+              aria-label="Close"
+              onClick={close}
+            >
+              <svg
+                width="12"
+                height="12"
+                viewBox="0 0 12 12"
+                fill="none"
+                aria-hidden="true"
+              >
+                <path
+                  d="M1 1l10 10M11 1L1 11"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                />
               </svg>
             </button>
           </div>
@@ -152,7 +196,11 @@ export function DocPanel({
             <div className="doc-heading">
               <div className="doc-tag-row">
                 <Tag source={doc.source} />
-                {state.scores && state.q && <span className="score">BM25 {doc.total_score.toFixed(2)}</span>}
+                {state.scores && state.q && (
+                  <span className="score">
+                    BM25 {doc.total_score.toFixed(2)}
+                  </span>
+                )}
               </div>
               <h2 id="doc-title" className="h2">
                 {heading(doc)}
@@ -170,19 +218,33 @@ export function DocPanel({
             {doc.source === "tenk" && (
               <nav className="pager" aria-label="Passages">
                 {doc.prev_id ? (
-                  <Link className="mono-link" href={hrefFor({ ...state, doc: doc.prev_id })} replace scroll={false}>
+                  <Link
+                    className="mono-link"
+                    href={hrefFor({ ...state, doc: doc.prev_id })}
+                    replace
+                    scroll={false}
+                  >
                     ← Previous passage
                   </Link>
                 ) : (
                   <span className="pager-spacer" />
                 )}
                 <span>
-                  {[doc.prev_id ? doc.meta.passage : null, doc.meta.passage + 1, doc.next_id ? doc.meta.passage + 2 : null]
+                  {[
+                    doc.prev_id ? doc.meta.passage : null,
+                    doc.meta.passage + 1,
+                    doc.next_id ? doc.meta.passage + 2 : null,
+                  ]
                     .filter((n): n is number => n !== null)
                     .join("  |  ")}
                 </span>
                 {doc.next_id ? (
-                  <Link className="mono-link" href={hrefFor({ ...state, doc: doc.next_id })} replace scroll={false}>
+                  <Link
+                    className="mono-link"
+                    href={hrefFor({ ...state, doc: doc.next_id })}
+                    replace
+                    scroll={false}
+                  >
                     Next passage →
                   </Link>
                 ) : (
@@ -190,7 +252,10 @@ export function DocPanel({
                 )}
               </nav>
             )}
-            <div className="doc-text" dangerouslySetInnerHTML={{ __html: doc.text_html }} />
+            <div
+              className="doc-text"
+              dangerouslySetInnerHTML={{ __html: doc.text_html }}
+            />
 
             {doc.explain.length > 0 && (
               <section className="explain" aria-labelledby="explain-title">
@@ -203,7 +268,11 @@ export function DocPanel({
                 <table className="explain-table">
                   <thead>
                     <tr>
-                      <th scope="col" className="col-term" style={{ textAlign: "left", paddingLeft: 0 }}>
+                      <th
+                        scope="col"
+                        className="col-term"
+                        style={{ textAlign: "left", paddingLeft: 0 }}
+                      >
                         term
                       </th>
                       <th scope="col" className="col-count">
@@ -219,13 +288,23 @@ export function DocPanel({
                   </thead>
                   <tbody>
                     {doc.explain.map((row, i) => (
-                      <tr key={`${row.expanded ? "x" : "o"}-${row.term}`} className={row.expanded ? "expanded" : undefined}>
-                        <td className="col-term">{row.expanded ? `+ ${row.term}` : row.term}</td>
+                      <tr
+                        key={`${row.expanded ? "x" : "o"}-${row.term}`}
+                        className={row.expanded ? "expanded" : undefined}
+                      >
+                        <td className="col-term">
+                          {row.expanded ? `+ ${row.term}` : row.term}
+                        </td>
                         <td className="col-count">{row.tf}</td>
                         <td className="col-share">
                           <div className="share">
                             <span className="bar">
-                              <span style={{ ...stagger(i), width: `${(row.score_share * 100).toFixed(1)}%` }} />
+                              <span
+                                style={{
+                                  ...stagger(i),
+                                  width: `${(row.score_share * 100).toFixed(1)}%`,
+                                }}
+                              />
                             </span>
                             <span>{`${Math.round(row.score_share * 100)}%`}</span>
                           </div>
@@ -235,15 +314,19 @@ export function DocPanel({
                     ))}
                     <tr className="total">
                       <td className="col-term">total</td>
-                      <td className="col-count">{doc.explain.reduce((sum, row) => sum + row.tf, 0)}</td>
+                      <td className="col-count">
+                        {doc.explain.reduce((sum, row) => sum + row.tf, 0)}
+                      </td>
                       <td className="col-share">100%</td>
-                      <td className="col-score">{doc.total_score.toFixed(2)}</td>
+                      <td className="col-score">
+                        {doc.total_score.toFixed(2)}
+                      </td>
                     </tr>
                   </tbody>
                 </table>
                 <p className="note">
-                  Terms with + come from query expansion and count at lower weight. Shares add up to the total BM25
-                  score.
+                  Terms with + come from query expansion and count at lower
+                  weight. Shares add up to the total BM25 score.
                 </p>
               </section>
             )}

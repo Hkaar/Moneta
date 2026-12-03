@@ -14,7 +14,7 @@ export function SearchOptions({ state }: { state: ResultsState }) {
   const current = METHOD_OPTIONS.find((o) => o.value === state.method) ?? METHOD_OPTIONS[1];
 
   function pickMethod(method: Method) {
-    router.push(hrefFor({ ...state, method }), { scroll: false });
+    router.push(hrefFor({ ...state, method, page: 1 }), { scroll: false });
   }
 
   function toggleScores() {

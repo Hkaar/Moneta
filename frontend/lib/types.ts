@@ -62,6 +62,7 @@ export interface SearchResponse {
   expanded_terms: string[];
   took_ms: number;
   totals: Totals;
+  offset: number;
   panels: SearchPanels;
 }
 
@@ -136,6 +137,7 @@ export interface SearchParams {
   method: Method;
   sources: readonly Source[];
   k: number;
+  offset?: number;
   company?: string;
   items?: readonly TenkItem[];
 }
