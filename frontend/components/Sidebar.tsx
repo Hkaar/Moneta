@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { Logo } from "./Logo";
+import { useOnboarding } from "./OnboardingProvider";
 import { FOOTER_NOTE, NAV_ITEMS, crumbFor } from "@/lib/static";
 
 function isActive(pathname: string, href: string): boolean {
@@ -16,6 +17,7 @@ function isActive(pathname: string, href: string): boolean {
 export function Sidebar() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const tour = useOnboarding();
 
   return (
     <aside className="sidebar" data-open={open ? "true" : "false"}>
@@ -29,15 +31,28 @@ export function Sidebar() {
             aria-controls="site-nav"
             onClick={() => setOpen((value) => !value)}
           >
-            <svg width="16" height="12" viewBox="0 0 16 12" fill="none" aria-hidden="true">
-              <path d="M1 1h14M1 6h14M1 11h14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+            <svg
+              width="16"
+              height="12"
+              viewBox="0 0 16 12"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M1 1h14M1 6h14M1 11h14"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+              />
             </svg>
           </button>
           <Link href="/" className="logo-link" aria-label="Moneta home">
             <Logo />
           </Link>
         </div>
-        <span className="crumb">{crumbFor(pathname).replace("/ moneta ", "")}</span>
+        <span className="crumb">
+          {crumbFor(pathname).replace("/ moneta ", "")}
+        </span>
       </div>
 
       <div className="sidebar-body" id="site-nav">
@@ -48,7 +63,11 @@ export function Sidebar() {
           <p className="brand-tag">/ learn the market by searching</p>
         </div>
 
-        <Link href="/" className="btn btn-outline new-search" onClick={() => setOpen(false)}>
+        <Link
+          href="/"
+          className="btn btn-outline new-search"
+          onClick={() => setOpen(false)}
+        >
           + New search
         </Link>
 
@@ -73,6 +92,20 @@ export function Sidebar() {
             })}
           </ul>
         </nav>
+
+        <button
+          type="button"
+          className="tour-trigger"
+          onClick={() => {
+            setOpen(false);
+            tour.open();
+          }}
+        >
+          <span className="nav-index" aria-hidden="true">
+            ?
+          </span>
+          Take the tour
+        </button>
 
         <div className="sidebar-foot">
           <p className="disclaimer">
