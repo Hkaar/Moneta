@@ -67,6 +67,8 @@ The API reads only `indexes/` (memory-mapped, about 300 MB RSS with all three so
 
 ## Deploy
 
+Full step-by-step guide: [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md). Summary:
+
 - **Frontend**: Vercel, root `frontend/`, env var `NEXT_PUBLIC_API_URL`.
 - **Backend**: Render free plan via `render.yaml`. Set `CORS_ORIGINS` (the Vercel URL) and `INDEX_URL` in the dashboard.
   The build runs `backend/scripts/fetch_indexes.py`, which downloads `INDEX_URL` unless `indexes/tenk/docs.jsonl` is already present.
