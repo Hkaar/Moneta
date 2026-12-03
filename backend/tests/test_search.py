@@ -1,4 +1,5 @@
 import numpy as np
+import pytest
 
 from moneta import config
 from moneta.expand import plan_rm3, plan_synonyms
@@ -70,3 +71,19 @@ def test_empty_plan_and_bad_args(tiny_engine):
 def test_tfidf_runs(tiny_engine):
     r = search("dividend", "tfidf", ["fiqa"], k=3, snippets=False)
     assert r.panels["fiqa"][0].id == "fiqa:101"
+
+
+@pytest.mark.parametrize("method", config.METHODS)
+@pytest.mark.parametrize("filters", [None, Filters(items=("7",))])
+def test_offset_window_equals_slice_of_longer_ranking(tiny_engine, method, filters):
+    q = "company repurchase stock dividend inflation"
+    full = search(q, method, k=4, filters=filters, snippets=False)
+    page = search(q, method, k=2, offset=2, filters=filters, snippets=False)
+    assert page.offset == 2 and page.totals == full.totals
+    for s in config.SOURCES:
+        assert [(r.id, r.score) for r in page.panels[s]] == [(r.id, r.score) for r in full.panels[s][2:4]]
+
+
+def test_negative_offset_rejected(tiny_engine):
+    with pytest.raises(ValueError):
+        search("stock", "bm25", offset=-1)
