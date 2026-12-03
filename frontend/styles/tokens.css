@@ -1,0 +1,34 @@
+:root {
+  --bg: #FAFAF7;
+  --surface: #EEF2EE;
+  --border: #DDE3DD;
+  --ink: #0F1A14;
+  --muted: #5C6862;
+  --accent: #0F7B4F;
+  --marker: #BFF0D4;
+  --field: #FFFFFF;
+  --on-accent: #FFFFFF;
+  --tag-def: #0F7B4F;
+  --tag-com: #B45309;
+  --tag-fil: #1E40AF;
+  --tag-def-text: #0B6841;
+  --tag-com-text: #9A4507;
+  --tag-fil-text: #1E40AF;
+  --scrim: rgba(15, 26, 20, 0.4);
+
+  --s0_5: 4px;
+  --s1: 8px;
+  --s2: 16px;
+  --s3: 24px;
+  --s4: 32px;
+  --s6: 48px;
+  --s8: 64px;
+  --s12: 96px;
+
+  --radius: 8px;
+  --radius-sm: 4px;
+
+  --sans: var(--font-inter), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --display: var(--font-cinzel), Georgia, serif;
+}
