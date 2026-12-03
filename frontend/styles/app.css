@@ -1846,6 +1846,7 @@ mark {
   color: var(--ink);
   border: 1px solid var(--border);
   border-radius: var(--radius);
+  box-shadow: none;
   font-family: var(--sans);
 }
 
@@ -1875,6 +1876,11 @@ mark {
 .moneta-tour .driver-popover-close-btn:focus-visible {
   background: var(--surface);
   color: var(--ink);
+}
+
+.moneta-tour .driver-popover-close-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .moneta-tour .driver-popover-footer {
