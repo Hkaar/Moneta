@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: moneta-api
+    runtime: python
+    plan: free
+    buildCommand: pip install -r backend/requirements.txt && python backend/scripts/fetch_indexes.py
+    startCommand: cd backend && uvicorn api.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.18
+      - key: CORS_ORIGINS
+        sync: false
+      - key: INDEX_URL
+        sync: false
