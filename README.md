@@ -43,10 +43,26 @@ Tuning uses only the FiQA dev split. `backend/resources/test_queries.csv` (Monet
 
 ## Run locally
 
-One command (API on :8000, app on :3000, Ctrl+C stops both; `--build` serves the production build):
+First-time setup (creates `.venv`, installs backend and frontend dependencies, fetches `indexes/` if `INDEX_URL` is set — or pass `--build-indexes` / `-BuildIndexes` to download and build them from scratch — and creates `frontend/.env.local`):
+
+```bash
+# Linux / macOS
+./setup.sh                # or: ./setup.sh --build-indexes
+```
+
+```powershell
+# Windows (PowerShell)
+.\setup.ps1               # or: .\setup.ps1 -BuildIndexes
+```
+
+Then start the API on `:8000` and the app on `:3000` (`Ctrl+C` stops both; `--build` / `-Build` serves the production build):
 
 ```bash
 ./run.sh
+```
+
+```powershell
+.\run.ps1
 ```
 
 Or by hand:

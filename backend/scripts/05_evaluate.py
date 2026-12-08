@@ -33,7 +33,7 @@ RUNS_DIR = config.EVAL_DIR / "runs"
 
 
 def write_run(path: Path, name: str, run: dict[str, list[tuple[str, float]]]) -> None:
-    with path.open("w") as f:
+    with path.open("w", encoding="utf-8") as f:
         for qid, docs in run.items():
             for rank, (d, s) in enumerate(docs, 1):
                 f.write(f"{qid} Q0 {d} {rank} {s:.6f} {name}\n")
@@ -109,7 +109,7 @@ def main() -> None:
     res_b = per_b = None
     sig_b, err_b = [], []
     qrels_path = config.EVAL_DIR / "qrels" / "moneta20.qrels"
-    with (config.RESOURCES_DIR / "test_queries.csv").open(newline="") as f:
+    with (config.RESOURCES_DIR / "test_queries.csv").open(newline="", encoding="utf-8") as f:
         tq = list(csv.DictReader(f))
     if qrels_path.exists():
         qrels = list(ir_measures.read_trec_qrels(str(qrels_path)))
@@ -123,7 +123,7 @@ def main() -> None:
     rows = [(rid, "fiqa", m, v) for rid, d in res_a.items() for m, v in d.items()]
     if res_b:
         rows += [(rid, "moneta20", m, v) for rid, d in res_b.items() for m, v in d.items()]
-    with (RES / "results.csv").open("w", newline="") as f:
+    with (RES / "results.csv").open("w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(["run", "set", "metric", "value"])
         w.writerows([(r, s, m, f"{v:.4f}") for r, s, m, v in rows])
@@ -135,10 +135,10 @@ def main() -> None:
         lines += [f"### {tag}", "", "| run | " + " | ".join(ms) + " |", "|---|" + "---|" * len(ms)]
         lines += [f"| {rid} | " + " | ".join(f"{res[rid][m]:.4f}" for m in ms) + " |" for rid, *_ in RUNS]
         lines.append("")
-    (RES / "results.md").write_text("\n".join(lines))
+    (RES / "results.md").write_text("\n".join(lines), encoding="utf-8")
 
     sig = sig_a + sig_b
-    with (RES / "significance.csv").open("w", newline="") as f:
+    with (RES / "significance.csv").open("w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=list(sig[0]))
         w.writeheader()
         w.writerows(sig)
@@ -146,7 +146,7 @@ def main() -> None:
         if not per:
             continue
         ms = list(next(iter(per["R1"].values())))
-        with (RES / f"per_query_{tag}.csv").open("w", newline="") as f:
+        with (RES / f"per_query_{tag}.csv").open("w", newline="", encoding="utf-8") as f:
             w = csv.writer(f)
             w.writerow(["qid"] + [f"{rid}:{m}" for rid, *_ in RUNS for m in ms])
             for q in sorted(per["R1"]):
@@ -156,7 +156,7 @@ def main() -> None:
     for tag, rid, kind, q, text, b, c, d, exp in err_a + err_b:
         md.append(f"- [{tag}] {rid} {kind}: {q} \"{text[:90]}\" R3={b:.3f} {rid}={c:.3f} delta={d:+.3f} "
                   f"expanded={exp}")
-    (RES / "error_analysis.md").write_text("\n".join(md) + "\n")
+    (RES / "error_analysis.md").write_text("\n".join(md) + "\n", encoding="utf-8")
 
     labels = config.EVAL_DIR / "labels" / "moneta20_labels.csv"
     if labels.exists():
@@ -167,7 +167,7 @@ def main() -> None:
                     if r["qid"] in shared and all(r[c].strip() for c in ("judge_a", "judge_b", "judge_c"))]
         if data:
             table, _ = aggregate_raters(np.array(data))
-            (RES / "kappa.txt").write_text(f"Fleiss' kappa = {fleiss_kappa(table):.4f} over {len(data)} items\n")
+            (RES / "kappa.txt").write_text(f"Fleiss' kappa = {fleiss_kappa(table):.4f} over {len(data)} items\n", encoding="utf-8")
 
     best = lambda res, m: max(res, key=lambda r: res[r][m])  # noqa: E731
     summary = {"runs": [], "test_queries": len(tq) if res_b else None}
@@ -177,8 +177,8 @@ def main() -> None:
             "ndcg10_fiqa": round(res_a[rid][str(nDCG @ 10)], 4),
             "p5_tenk": round(res_b[rid][str(P(rel=1) @ 5)], 4) if res_b else None,
         })
-    (RES / "summary.json").write_text(json.dumps(summary, indent=2))
-    print((RES / "results.md").read_text())
+    (RES / "summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    print((RES / "results.md").read_text(encoding="utf-8"))
     print("best FiQA nDCG@10:", best(res_a, str(nDCG @ 10)))
 
 

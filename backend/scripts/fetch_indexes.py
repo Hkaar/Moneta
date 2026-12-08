@@ -21,14 +21,19 @@ def main() -> None:
     url = os.environ.get("INDEX_URL")
     if not url:
         raise SystemExit("indexes/ missing and INDEX_URL not set")
-    with tempfile.NamedTemporaryFile(suffix=".tar.gz") as tmp:
-        with requests.get(url, stream=True, timeout=120) as r:
-            r.raise_for_status()
-            for chunk in r.iter_content(1 << 20):
-                tmp.write(chunk)
-        tmp.flush()
-        with tarfile.open(tmp.name) as t:
+    tmp_path: Path | None = None
+    try:
+        with tempfile.NamedTemporaryFile(suffix=".tar.gz", delete=False) as tmp:
+            tmp_path = Path(tmp.name)
+            with requests.get(url, stream=True, timeout=120) as r:
+                r.raise_for_status()
+                for chunk in r.iter_content(1 << 20):
+                    tmp.write(chunk)
+        with tarfile.open(tmp_path) as t:
             t.extractall(config.ROOT, filter="data")
+    finally:
+        if tmp_path is not None:
+            tmp_path.unlink(missing_ok=True)
     print("indexes extracted to", config.ROOT)
 
 

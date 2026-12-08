@@ -15,7 +15,7 @@ def build_tfidf(tokens: list[list[str]], out_dir: Path) -> None:
     vec = TfidfVectorizer(analyzer=lambda x: x, norm="l2", sublinear_tf=False)
     X = vec.fit_transform(tokens).astype(np.float32).tocsr()
     sp.save_npz(out_dir / "tfidf.npz", X)
-    (out_dir / "tfidf_vocab.json").write_text(json.dumps({k: int(v) for k, v in vec.vocabulary_.items()}))
+    (out_dir / "tfidf_vocab.json").write_text(json.dumps({k: int(v) for k, v in vec.vocabulary_.items()}), encoding="utf-8")
     np.save(out_dir / "tfidf_idf.npy", vec.idf_.astype(np.float32))
 
 
@@ -24,7 +24,7 @@ class TfidfIndex:
 
     def __init__(self, src_dir: Path):
         self.X = sp.load_npz(src_dir / "tfidf.npz").tocsr()
-        self.vocab = json.loads((src_dir / "tfidf_vocab.json").read_text())
+        self.vocab = json.loads((src_dir / "tfidf_vocab.json").read_text(encoding="utf-8"))
         self.idf = np.load(src_dir / "tfidf_idf.npy")
 
     def scores(self, query_tokens: list[str]) -> np.ndarray:

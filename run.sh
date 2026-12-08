@@ -10,8 +10,8 @@ WEB_PORT="${WEB_PORT:-3000}"
 MODE=dev
 [[ "${1:-}" == "--build" ]] && MODE=build
 
-[[ -d "$ROOT/.venv" ]] || { echo "missing .venv: python -m venv .venv && pip install -r backend/requirements.txt" >&2; exit 1; }
-[[ -f "$ROOT/indexes/tenk/docs.jsonl" ]] || { echo "missing indexes/: run backend/scripts/01..03 (see README) or fetch_indexes.py" >&2; exit 1; }
+[[ -d "$ROOT/.venv" ]] || { echo "missing .venv: run ./setup.sh" >&2; exit 1; }
+[[ -f "$ROOT/indexes/tenk/docs.jsonl" ]] || { echo "missing indexes/: run ./setup.sh (or ./setup.sh --build-indexes)" >&2; exit 1; }
 # shellcheck disable=SC1091
 source "$ROOT/.venv/bin/activate"
 

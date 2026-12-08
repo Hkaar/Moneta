@@ -52,7 +52,7 @@ def tiny_engine(tmp_path_factory):
     config.TUNED_PARAMS_PATH = root / "no_tuned_params.json"
     for s, rs in rows.items():
         p = proc / f"{s}.jsonl"
-        p.write_text("".join(json.dumps(r) + "\n" for r in rs))
+        p.write_text("".join(json.dumps(r) + "\n" for r in rs), encoding="utf-8")
         sd = config.INDEX_DIR / s
         recs = write_store(s, p, sd, {"test_queries": 4} if s == "fiqa" else {})
         toks = tokens_for(s, recs)

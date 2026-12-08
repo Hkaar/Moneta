@@ -73,7 +73,7 @@ SOURCE_INFO: dict[str, dict[str, str]] = {
 def tuned_params() -> dict:
     """Return tuned BM25/expansion parameters, or defaults with ``tuned=False`` if not yet tuned."""
     if TUNED_PARAMS_PATH.exists():
-        p = json.loads(TUNED_PARAMS_PATH.read_text())
+        p = json.loads(TUNED_PARAMS_PATH.read_text(encoding="utf-8"))
         p["tuned"] = True
         return p
     return {

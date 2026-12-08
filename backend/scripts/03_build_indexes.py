@@ -4,7 +4,6 @@ from __future__ import annotations
 import argparse
 import json
 import shutil
-import subprocess
 import sys
 from pathlib import Path
 
@@ -23,7 +22,7 @@ def main() -> None:
     ap.add_argument("--force", action="store_true", help="rebuild everything, retune")
     ap.add_argument("--skip-tune", action="store_true", help="use existing tuned_params.json or defaults")
     args = ap.parse_args()
-    stats = json.loads((PROC / "stats.json").read_text())
+    stats = json.loads((PROC / "stats.json").read_text(encoding="utf-8"))
     if args.force:
         config.TUNED_PARAMS_PATH.unlink(missing_ok=True)
         shutil.rmtree(config.INDEX_DIR, ignore_errors=True)
@@ -33,7 +32,7 @@ def main() -> None:
         sd = config.INDEX_DIR / s
         extra = {}
         if s == "glossary":
-            extra["snapshot"] = json.loads((PROC / "glossary_meta.json").read_text())["snapshot"]
+            extra["snapshot"] = json.loads((PROC / "glossary_meta.json").read_text(encoding="utf-8"))["snapshot"]
         if s == "fiqa":
             extra["test_queries"] = stats["fiqa_test_queries"]
         print(f"[{s}] store + default index", flush=True)
@@ -43,14 +42,14 @@ def main() -> None:
 
     params = None
     if config.TUNED_PARAMS_PATH.exists():
-        params = json.loads(config.TUNED_PARAMS_PATH.read_text())
+        params = json.loads(config.TUNED_PARAMS_PATH.read_text(encoding="utf-8"))
     elif not args.skip_tune:
         print("tuning k1/b on FiQA dev", flush=True)
         t = tune_bm25(toks["fiqa"], [r["id"] for r in recs["fiqa"]])
         params = {"k1": t["k1"], "b": t["b"], "syn_weight": config.SYN_WEIGHT_DEFAULT,
                   "rm3_weight": config.RM3_WEIGHT_DEFAULT, "dev_ndcg10": t["dev_ndcg10"]}
         print("best (k1, b):", t["k1"], t["b"], t["dev_ndcg10"], flush=True)
-        config.TUNED_PARAMS_PATH.write_text(json.dumps(params, indent=2))
+        config.TUNED_PARAMS_PATH.write_text(json.dumps(params, indent=2), encoding="utf-8")
     k1, b = (params["k1"], params["b"]) if params else (config.K1_DEFAULT, config.B_DEFAULT)
 
     for s in config.SOURCES:
@@ -65,11 +64,12 @@ def main() -> None:
         e = tune_expansion(load_all())
         params["syn_weight"], params["rm3_weight"] = e["syn_weight"], e["rm3_weight"]
         params["dev_ndcg10"].update({"synonyms": e["dev_synonyms"], "rm3": e["dev_rm3"]})
-        config.TUNED_PARAMS_PATH.write_text(json.dumps(params, indent=2))
+        config.TUNED_PARAMS_PATH.write_text(json.dumps(params, indent=2), encoding="utf-8")
         print("expansion weights:", e, flush=True)
 
-    print(subprocess.run(["du", "-sh", *map(str, sorted(config.INDEX_DIR.glob("*/*")))],
-                         capture_output=True, text=True).stdout)
+    for p in sorted(config.INDEX_DIR.glob("*/*")):
+        size = sum(f.stat().st_size for f in p.rglob("*") if f.is_file()) if p.is_dir() else p.stat().st_size
+        print(f"{size / (1 << 20):6.1f}M\t{p}")
 
 
 if __name__ == "__main__":

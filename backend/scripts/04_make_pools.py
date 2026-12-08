@@ -27,7 +27,7 @@ def make_pool(force: bool) -> None:
         raise SystemExit(f"{POOL} exists; refusing to overwrite labels (use --force)")
     LABELS.mkdir(parents=True, exist_ok=True)
     store = get_engine().sources["tenk"].store
-    with (config.RESOURCES_DIR / "test_queries.csv").open(newline="") as f:
+    with (config.RESOURCES_DIR / "test_queries.csv").open(newline="", encoding="utf-8") as f:
         queries = list(csv.DictReader(f))
     rows = []
     for q in queries:
@@ -54,7 +54,7 @@ def to_qrels(src: Path) -> None:
         raise SystemExit(1)
     out = config.EVAL_DIR / "qrels" / "moneta20.qrels"
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text("".join(f"{r['qid']} 0 {r['passage_id']} {int(r['final'])}\n" for r in rows))
+    out.write_text("".join(f"{r['qid']} 0 {r['passage_id']} {int(r['final'])}\n" for r in rows), encoding="utf-8")
     print(f"wrote {out}: {len(rows)} judgments")
 
 

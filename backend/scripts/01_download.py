@@ -57,7 +57,7 @@ def sp500() -> None:
         if len(td) <= i_cik:
             continue
         out.append((int(td[i_cik].get_text(strip=True)), td[i_sym].get_text(strip=True), td[i_sec].get_text(strip=True)))
-    with SP500_CSV.open("w", newline="") as f:
+    with SP500_CSV.open("w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(["cik", "ticker", "name"])
         w.writerows(out)
@@ -68,9 +68,9 @@ def sec_tickers() -> None:
     p = RAW / "sec_company_tickers.json"
     if p.exists():
         return
-    p.write_text(get(SEC_TICKERS).text)
-    have = {int(v["cik_str"]) for v in json.loads(p.read_text()).values()}
-    with SP500_CSV.open() as f:
+    p.write_text(get(SEC_TICKERS).text, encoding="utf-8")
+    have = {int(v["cik_str"]) for v in json.loads(p.read_text(encoding="utf-8")).values()}
+    with SP500_CSV.open(newline="", encoding="utf-8") as f:
         miss = [r["ticker"] for r in csv.DictReader(f) if int(r["cik"]) not in have]
     print("S&P CIKs missing from SEC ticker list:", miss)
 
@@ -108,7 +108,7 @@ def glossary() -> None:
         if i % 50 == 0:
             print(f"  glossary {i}/{len(rows)}")
         time.sleep(0.5)
-    with p.open("w") as f:
+    with p.open("w", encoding="utf-8") as f:
         for r in out:
             f.write(json.dumps(r, ensure_ascii=False) + "\n")
 
@@ -118,11 +118,11 @@ def edgar() -> None:
     if p.exists():
         print("edgar exists")
         return
-    with SP500_CSV.open() as f:
+    with SP500_CSV.open(newline="", encoding="utf-8") as f:
         ciks = {int(r["cik"]) for r in csv.DictReader(f)}
     seen: set[int] = set()
     tmp = p.with_suffix(".tmp")
-    with tmp.open("w") as out:
+    with tmp.open("w", encoding="utf-8") as out:
         for split in ("train", "validate", "test"):
             n = 0
             with requests.get(EDGAR.format(split=split), headers=UA, stream=True, timeout=120) as r:
@@ -142,7 +142,7 @@ def edgar() -> None:
                         "section_7": row.get("section_7", ""),
                     }) + "\n")
             print(f"edgar {split}: {n} rows scanned, {len(seen)} S&P companies kept")
-    tmp.rename(p)
+    tmp.replace(p)
     print("companies kept:", len(seen))
 
 

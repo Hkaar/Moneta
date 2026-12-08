@@ -117,7 +117,7 @@ def evaluation_route() -> dict:
     p = config.EVAL_DIR / "results" / "summary.json"
     if not p.exists():
         raise HTTPException(404, "not published")
-    return json.loads(p.read_text())
+    return json.loads(p.read_text(encoding="utf-8"))
 
 
 @router.get("/health")

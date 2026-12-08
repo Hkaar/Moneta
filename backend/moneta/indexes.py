@@ -10,8 +10,8 @@ Layout under ``INDEX_DIR`` (the API reads only this directory)::
 from __future__ import annotations
 
 import json
-import os
 import shutil
+import threading
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -27,11 +27,12 @@ class Store:
 
     def __init__(self, src_dir: Path):
         self.dir = src_dir
-        self.fd = os.open(src_dir / "docs.jsonl", os.O_RDONLY)
+        self._fh = (src_dir / "docs.jsonl").open("rb")
+        self._lock = threading.Lock()
         self.offsets = np.load(src_dir / "offsets.npy", mmap_mode="r")
-        self.ids: list[str] = json.loads((src_dir / "ids.json").read_text())
+        self.ids: list[str] = json.loads((src_dir / "ids.json").read_text(encoding="utf-8"))
         self.pos = {d: i for i, d in enumerate(self.ids)}
-        self.meta: dict = json.loads((src_dir / "meta.json").read_text())
+        self.meta: dict = json.loads((src_dir / "meta.json").read_text(encoding="utf-8"))
         rows = src_dir / "rows.npz"
         self.cik = self.item_code = None
         if rows.exists():
@@ -45,7 +46,14 @@ class Store:
     def get(self, i: int) -> dict:
         """Return record ``i`` (row order == index document order)."""
         a, b = int(self.offsets[i]), int(self.offsets[i + 1])
-        return json.loads(os.pread(self.fd, b - a, a))
+        with self._lock:
+            self._fh.seek(a)
+            raw = self._fh.read(b - a)
+        return json.loads(raw)
+
+    def close(self) -> None:
+        """Close the underlying JSONL file handle."""
+        self._fh.close()
 
     def index_of(self, doc_id: str) -> int | None:
         """Row of ``doc_id`` or None."""
@@ -126,7 +134,7 @@ def write_store(source: str, jsonl: Path, out_dir: Path, extra_meta: dict | None
             ids.append(rec["id"])
             offsets.append(offsets[-1] + len(line))
     np.save(out_dir / "offsets.npy", np.asarray(offsets, dtype=np.int64))
-    (out_dir / "ids.json").write_text(json.dumps(ids))
+    (out_dir / "ids.json").write_text(json.dumps(ids), encoding="utf-8")
     meta = {"count": len(ids), **(extra_meta or {})}
     if source == "tenk":
         seen = {}
@@ -136,7 +144,7 @@ def write_store(source: str, jsonl: Path, out_dir: Path, extra_meta: dict | None
         np.savez(out_dir / "rows.npz",
                  cik=np.asarray([r["cik"] for r in recs], dtype=np.int32),
                  item_code=np.asarray([config.ITEM_ORDER.index(r["item"]) for r in recs], dtype=np.int8))
-    (out_dir / "meta.json").write_text(json.dumps(meta, ensure_ascii=False))
+    (out_dir / "meta.json").write_text(json.dumps(meta, ensure_ascii=False), encoding="utf-8")
     return recs
 
 
@@ -179,6 +187,7 @@ def get_engine() -> Engine:
     """Process-wide engine singleton (loaded lazily from ``config.INDEX_DIR``)."""
     global _ENGINE
     if _ENGINE is None or _ENGINE.index_dir != Path(config.INDEX_DIR):
+        reset_engine()
         _ENGINE = load_all()
     return _ENGINE
 
@@ -186,4 +195,7 @@ def get_engine() -> Engine:
 def reset_engine() -> None:
     """Drop the cached engine (tests switch ``config.INDEX_DIR``)."""
     global _ENGINE
+    if _ENGINE is not None:
+        for si in _ENGINE.sources.values():
+            si.store.close()
     _ENGINE = None

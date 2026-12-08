@@ -44,7 +44,7 @@ def prep_glossary() -> int:
             continue
         rows.append({"id": f"glossary:{r['slug']}", "slug": r["slug"], "title": r["title"],
                      "aliases": r["aliases"], "definition": r["definition"]})
-    (OUT / "glossary_meta.json").write_text(json.dumps({"snapshot": dt.date.today().isoformat()}))
+    (OUT / "glossary_meta.json").write_text(json.dumps({"snapshot": dt.date.today().isoformat()}), encoding="utf-8")
     return write_jsonl(OUT / "glossary.jsonl", rows)
 
 
@@ -79,14 +79,15 @@ def passages(words: list[str]) -> list[str]:
 
 def prep_tenk() -> tuple[int, int]:
     meta = {}
-    with (RESOURCES_DIR / "sp500_ciks.csv").open() as f:
+    with (RESOURCES_DIR / "sp500_ciks.csv").open(newline="", encoding="utf-8") as f:
         for r in csv.DictReader(f):
             meta[int(r["cik"])] = (r["ticker"], r["name"])
     sec = {}
     p = RAW / "sec_company_tickers.json"
     if p.exists():
-        sec = {int(v["cik_str"]): (v["ticker"], v["title"]) for v in json.loads(p.read_text()).values()}
-    filings = [json.loads(l) for l in (RAW / "edgar_2020_sp500.jsonl").open()]
+        sec = {int(v["cik_str"]): (v["ticker"], v["title"]) for v in json.loads(p.read_text(encoding="utf-8")).values()}
+    with (RAW / "edgar_2020_sp500.jsonl").open(encoding="utf-8") as f:
+        filings = [json.loads(l) for l in f]
     filings.sort(key=lambda r: r["cik"])
     companies = set()
 
@@ -120,14 +121,14 @@ def main() -> None:
     args = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     stats_p = OUT / "stats.json"
-    stats = json.loads(stats_p.read_text()) if stats_p.exists() else {}
+    stats = json.loads(stats_p.read_text(encoding="utf-8")) if stats_p.exists() else {}
     if args.force or not (OUT / "glossary.jsonl").exists():
         stats["glossary"] = prep_glossary()
     if args.force or not (OUT / "fiqa.jsonl").exists():
         stats["fiqa"], stats["fiqa_test_queries"] = prep_fiqa()
     if args.force or not (OUT / "tenk.jsonl").exists():
         stats["tenk_passages"], stats["tenk_companies"] = prep_tenk()
-    stats_p.write_text(json.dumps(stats, indent=2))
+    stats_p.write_text(json.dumps(stats, indent=2), encoding="utf-8")
     print(stats)
 
 
