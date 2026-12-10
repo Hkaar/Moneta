@@ -165,7 +165,7 @@ Search runs in Python (bm25s behind a FastAPI backend on Render's free plan), an
 | RM3 (F8) | Written by the team: take the top 10 results, pick the strongest new terms, search again with them at a lower weight | `bm25s` has no RM3; about 50 lines, and easy to explain in the report |
 | TF-IDF baseline (R1) | scikit-learn `TfidfVectorizer` + cosine similarity, fed the same tokens | Fair comparison with BM25 |
 | Backend API | Python 3.11 + FastAPI. Endpoints: `/search` (query, ranking method, sources), `/document/{id}` (full text, neighbours, term scores), `/sources` | Automatic API docs page; the frontend talks to it in JSON |
-| Frontend | Next.js (React, TypeScript) with plain CSS and the design's color tokens; Google Fonts (Inter, JetBrains Mono, Cinzel) | Full control to match the design; the document view can be a real side panel |
+| Frontend | Next.js (React, TypeScript) with Tailwind CSS v4 and Animate UI, with the design's color tokens; Google Fonts (Inter, JetBrains Mono, Cinzel) | Full control to match the design; the document view can be a real side panel |
 | Hosting | Frontend on Vercel's free plan. Backend on Render's free plan: 512 MB RAM, 0.1 CPU, sleeps after 15 minutes idle and takes about a minute to wake | Fully online and free; open the site a minute before presenting |
 | Data loading | `ir_datasets` (FiQA and its labels); Hugging Face `datasets` (EDGAR-CORPUS, 2020) filtered to S&P 500 companies; `requests` + BeautifulSoup for a one-off glossary download | Everything saved as JSONL, so indexes rebuild offline |
 | Company names | SEC public ticker list, plus an S&P 500 company list to filter by CIK | Ticker and name on every 10-K result |

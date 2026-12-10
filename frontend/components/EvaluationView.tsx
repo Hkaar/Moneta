@@ -1,9 +1,10 @@
 "use client";
 
 import { TopBar } from "./TopBar";
+import { Rise } from "./ui/rise";
+import { H1, H2, LABEL, LEAD } from "./ui/styles";
 import { getEvaluation } from "@/lib/api";
 import { useLoadable } from "@/lib/hooks";
-import { stagger } from "@/lib/motion";
 import type { EvaluationRun } from "@/lib/types";
 
 /** Run labels shown with empty values when the published summary is missing. */
@@ -58,55 +59,73 @@ export function EvaluationView() {
   return (
     <>
       <TopBar crumb="/ moneta / evaluation" status={status} />
-      <div className="content">
-        <div className="column column-wide">
-          <header className="page-header">
-            <h1 className="page-title">How well does the search work?</h1>
-            <p className="lead">We compared five ranking runs on the same test queries.</p>
+      <div className="flex flex-1 justify-center px-4 pt-6 pb-12 desk:px-8 desk:pt-12 desk:pb-24">
+        <div className="flex w-full max-w-[880px] flex-col gap-10 desk:gap-16">
+          <header className="flex flex-col gap-6">
+            <h1 className={H1}>How well does the search work?</h1>
+            <p className={LEAD}>We compared five ranking runs on the same test queries.</p>
           </header>
 
-          <section className="tiles" aria-label="Headline numbers">
+          <section className="grid grid-cols-4 gap-4 max-desk:grid-cols-2" aria-label="Headline numbers">
             {tiles.map((tile, i) => (
-              <div key={tile.label} className="tile" style={stagger(i)}>
-                <p className="label">{tile.label}</p>
-                <p className="tile-value">{tile.value}</p>
-                <p className="label">{tile.note}</p>
-              </div>
+              <Rise key={tile.label} index={i}>
+                <div className="flex flex-col gap-2 rounded-lg border border-line p-6 transition-[border-color,transform] duration-[260ms] hover:-translate-y-0.5 hover:border-muted">
+                  <p className={LABEL}>{tile.label}</p>
+                  <p className="text-[40px]/12 font-medium">{tile.value}</p>
+                  <p className={LABEL}>{tile.note}</p>
+                </div>
+              </Rise>
             ))}
           </section>
 
-          <section className="section" aria-labelledby="runs-title">
-            <div className="section-head">
-              <p className="label">/ runs</p>
-              <h2 id="runs-title" className="h2">
+          <section className="flex flex-col gap-6" aria-labelledby="runs-title">
+            <div className="flex flex-col gap-2">
+              <p className={LABEL}>/ runs</p>
+              <h2 id="runs-title" className={H2}>
                 Which run works best?
               </h2>
             </div>
-            <div className="table-wrap">
-              <table className="data-table">
+            <div className="overflow-x-auto rounded-lg border border-line squircle">
+              <table className="w-full border-collapse text-sm">
                 <thead>
                   <tr>
-                    <th scope="col">Run</th>
-                    <th scope="col">Method</th>
-                    <th scope="col">What changes</th>
-                    <th scope="col" className="num">
+                    <th scope="col" className="bg-surface px-2 py-3 text-left font-mono text-xs font-normal text-muted first:pl-6 last:pr-6">
+                      Run
+                    </th>
+                    <th scope="col" className="bg-surface px-2 py-3 text-left font-mono text-xs font-normal text-muted first:pl-6 last:pr-6">
+                      Method
+                    </th>
+                    <th scope="col" className="bg-surface px-2 py-3 text-left font-mono text-xs font-normal text-muted first:pl-6 last:pr-6">
+                      What changes
+                    </th>
+                    <th scope="col" className="bg-surface px-2 py-3 text-right font-mono text-xs font-normal whitespace-nowrap text-muted first:pl-6 last:pr-6">
                       nDCG@10 · FiQA
                     </th>
-                    <th scope="col" className="num">
+                    <th scope="col" className="bg-surface px-2 py-3 text-right font-mono text-xs font-normal whitespace-nowrap text-muted first:pl-6 last:pr-6">
                       P@5 · 10-K
                     </th>
                   </tr>
                 </thead>
                 <tbody>
                   {runs.map((r) => (
-                    <tr key={r.run}>
-                      <td className="cell-run">{r.run}</td>
-                      <td className="cell-method">{r.label}</td>
-                      <td className="cell-desc">{r.description}</td>
-                      <td className={r.ndcg10_fiqa !== null && r.ndcg10_fiqa === bestNdcg ? "num best" : "num"}>
+                    <tr key={r.run} className="transition-colors duration-150 hover:bg-surface/55">
+                      <td className="border-t border-line px-2 py-4 text-left align-top font-mono text-[12px]/5 first:pl-6 last:pr-6">
+                        {r.run}
+                      </td>
+                      <td className="border-t border-line px-2 py-4 text-left align-top text-base/5 font-medium whitespace-nowrap first:pl-6 last:pr-6">
+                        {r.label}
+                      </td>
+                      <td className="min-w-[200px] border-t border-line px-2 py-4 text-left align-top text-muted first:pl-6 last:pr-6">
+                        {r.description}
+                      </td>
+                      <td
+                        className={`border-t border-line px-2 py-4 text-right align-top font-mono text-[13px]/5 whitespace-nowrap first:pl-6 last:pr-6${r.ndcg10_fiqa !== null && r.ndcg10_fiqa === bestNdcg ? " font-bold" : ""}`}
+                      >
                         {formatScore(r.ndcg10_fiqa)}
                       </td>
-                      <td className={r.p5_tenk !== null && r.p5_tenk === bestP5 ? "num best" : "num"}>
+                      <td
+                        className={`border-t border-line px-2 py-4 text-right align-top font-mono text-[13px]/5 whitespace-nowrap first:pl-6 last:pr-6${r.p5_tenk !== null && r.p5_tenk === bestP5 ? " font-bold" : ""}`}
+                      >
                         {formatScore(r.p5_tenk)}
                       </td>
                     </tr>
@@ -114,27 +133,27 @@ export function EvaluationView() {
                 </tbody>
               </table>
             </div>
-            {summary === null && <p className="muted-line">Results are not published yet.</p>}
+            {summary === null && <p className="text-sm text-muted">Results are not published yet.</p>}
           </section>
 
-          <section className="section" aria-labelledby="metrics-title">
-            <div className="section-head">
-              <p className="label">/ metrics</p>
-              <h2 id="metrics-title" className="h2">
+          <section className="flex flex-col gap-6" aria-labelledby="metrics-title">
+            <div className="flex flex-col gap-2">
+              <p className={LABEL}>/ metrics</p>
+              <h2 id="metrics-title" className={H2}>
                 What do these numbers mean?
               </h2>
             </div>
-            <dl className="metric-notes">
-              <div className="metric-note">
-                <dt className="metric-name">nDCG@10</dt>
-                <dd>
+            <dl className="my-4 flex flex-col gap-4">
+              <div className="flex gap-4 max-desk:flex-col max-desk:gap-1">
+                <dt className="w-22 flex-none font-mono text-[12px]/[26px] text-accent max-desk:leading-4">nDCG@10</dt>
+                <dd className="flex-1">
                   How good the top 10 results are, giving more credit to relevant answers ranked higher. 1.000 is
                   perfect.
                 </dd>
               </div>
-              <div className="metric-note">
-                <dt className="metric-name">P@5</dt>
-                <dd>Precision at 5: the share of the first 5 results that are relevant.</dd>
+              <div className="flex gap-4 max-desk:flex-col max-desk:gap-1">
+                <dt className="w-22 flex-none font-mono text-[12px]/[26px] text-accent max-desk:leading-4">P@5</dt>
+                <dd className="flex-1">Precision at 5: the share of the first 5 results that are relevant.</dd>
               </div>
             </dl>
           </section>

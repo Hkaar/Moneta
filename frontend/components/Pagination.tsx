@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { MONO_LINK } from "@/components/ui/styles";
 import { MAX_RESULTS, PAGE_SIZE, hrefFor, type ResultsState } from "@/lib/url";
 
 /** Page numbers around the current page, with ellipses for the gaps. */
@@ -34,24 +35,27 @@ export function Pagination({
   const go = (n: number) => hrefFor({ ...state, page: n, doc: "" });
 
   return (
-    <nav className="pagination" aria-label="Result pages">
+    <nav
+      className="flex flex-wrap items-center justify-between gap-4 border-t border-line pt-4 font-mono text-[13px]/5"
+      aria-label="Result pages"
+    >
       {page > 1 ? (
-        <Link className="mono-link" href={go(page - 1)}>
+        <Link className={MONO_LINK} href={go(page - 1)}>
           ← Previous
         </Link>
       ) : (
-        <span className="pagination-off">← Previous</span>
+        <span className="px-1 py-0.5 text-muted opacity-50">← Previous</span>
       )}
-      <ol className="pagination-pages">
+      <ol className="flex items-center gap-1 max-desk:order-3 max-desk:flex-[1_0_100%] max-desk:justify-center">
         {pageItems(page, pages).map((item) =>
           typeof item === "string" ? (
-            <li key={item} className="pagination-gap" aria-hidden="true">
+            <li key={item} className="min-w-6 text-center text-muted" aria-hidden="true">
               …
             </li>
           ) : (
             <li key={item}>
               <Link
-                className="page-link"
+                className="inline-flex h-8 min-w-8 items-center justify-center rounded-lg border border-transparent px-2 text-muted no-underline transition-colors hover:border-line hover:text-ink aria-[current=page]:border-muted aria-[current=page]:bg-field aria-[current=page]:font-medium aria-[current=page]:text-ink"
                 href={go(item)}
                 aria-current={item === page ? "page" : undefined}
                 aria-label={`Page ${item}`}
@@ -63,14 +67,14 @@ export function Pagination({
         )}
       </ol>
       {page < pages ? (
-        <Link className="mono-link" href={go(page + 1)}>
+        <Link className={MONO_LINK} href={go(page + 1)}>
           Next →
         </Link>
       ) : (
-        <span className="pagination-off">Next →</span>
+        <span className="px-1 py-0.5 text-muted opacity-50">Next →</span>
       )}
       {total > MAX_RESULTS && (
-        <p className="pagination-note">{`Showing the top ${MAX_RESULTS.toLocaleString("en-US")} of ${total.toLocaleString("en-US")} results.`}</p>
+        <p className="flex-[1_0_100%] font-mono text-xs text-muted">{`Showing the top ${MAX_RESULTS.toLocaleString("en-US")} of ${total.toLocaleString("en-US")} results.`}</p>
       )}
     </nav>
   );

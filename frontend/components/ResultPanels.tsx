@@ -2,8 +2,10 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Pagination } from "./Pagination";
 import { Tag } from "./Tag";
+import { Badge } from "@/components/ui/badge";
+import { Rise } from "@/components/ui/rise";
+import { CARD, H2, LABEL, MONO_LINK } from "@/components/ui/styles";
 import { PANEL_NUMBER, PANEL_TITLE } from "@/lib/static";
-import { stagger } from "@/lib/motion";
 import { hrefFor, type ResultsState } from "@/lib/url";
 import type { SearchResponse, Source } from "@/lib/types";
 
@@ -28,25 +30,31 @@ function ResultCard({
   index: number;
 }) {
   return (
-    <Link
-      href={href}
-      scroll={false}
-      className="card-link"
-      style={stagger(index)}
-    >
-      <article className="card">
-        <div className="result-head">
-          <h3 className={mono ? "result-title mono" : "result-title"}>
-            {heading}
-          </h3>
-          {showScore && (
-            <span className="score mono">BM25 {score.toFixed(2)}</span>
-          )}
-        </div>
-        <p className="snippet" dangerouslySetInnerHTML={{ __html: snippet }} />
-        {footer}
-      </article>
-    </Link>
+    <Rise index={index}>
+      <Link
+        href={href}
+        scroll={false}
+        data-tour="result-card"
+        className="group block rounded-lg no-underline [color:inherit] focus-visible:outline-offset-[3px]"
+      >
+        <article
+          className={`${CARD} group-hover:-translate-y-[2px] group-hover:border-muted group-active:translate-y-0`}
+        >
+          <div className="flex items-start justify-between gap-4">
+            <h3 className={mono ? "font-mono text-xs font-normal text-muted" : "text-xl/7 font-semibold"}>
+              {heading}
+            </h3>
+            {showScore && (
+              <span className="font-mono text-xs font-normal whitespace-nowrap text-muted">
+                BM25 {score.toFixed(2)}
+              </span>
+            )}
+          </div>
+          <p className="block text-base" dangerouslySetInnerHTML={{ __html: snippet }} />
+          {footer}
+        </article>
+      </Link>
+    </Rise>
   );
 }
 
@@ -99,7 +107,7 @@ function Panel({
         score={r.score}
         showScore={scores}
         snippet={r.snippet_html}
-        footer={<p className="result-source">source: SEC investing glossary</p>}
+        footer={<p className={LABEL}>source: SEC investing glossary</p>}
       />
     ));
   } else if (source === "fiqa") {
@@ -115,14 +123,7 @@ function Panel({
         score={r.score}
         showScore={scores}
         snippet={r.snippet_html}
-        footer={
-          <p className="badge">
-            <span className="badge-glyph" aria-hidden="true">
-              !
-            </span>
-            Opinion, 2009–2017. Not financial advice.
-          </p>
-        }
+        footer={<Badge>Opinion, 2009–2017. Not financial advice.</Badge>}
       />
     ));
   } else {
@@ -143,46 +144,50 @@ function Panel({
   }
 
   return (
-    <section
-      className="panel"
-      id={`panel-${source}`}
-      aria-labelledby={heading}
-      style={stagger(index)}
-    >
-      <header className="panel-head">
-        <span className="panel-number mono">{PANEL_NUMBER[source]} /</span>
-        <Tag source={source} />
-        <span className="panel-count">
-          {countLabel(source, shown, total, data.offset, full)}
-        </span>
-        {full ? (
-          <Link
-            className="mono-link panel-action"
-            href={hrefFor({ ...state, view: "", page: 1, doc: "" })}
-          >
-            ← All panels
-          </Link>
-        ) : (
-          total > shown && (
+    <Rise index={index}>
+      <section
+        className="flex scroll-mt-20 flex-col gap-4"
+        id={`panel-${source}`}
+        aria-labelledby={heading}
+        data-tour="panel"
+      >
+        <header className="flex min-h-6 flex-wrap items-center gap-3">
+          <span className="font-mono text-[13px]/5 font-medium text-muted">{PANEL_NUMBER[source]} /</span>
+          <Tag source={source} />
+          <span className="font-mono text-xs font-normal text-muted">
+            {countLabel(source, shown, total, data.offset, full)}
+          </span>
+          {full ? (
             <Link
-              className="mono-link panel-action"
-              href={hrefFor({ ...state, view: source, page: 1, doc: "" })}
+              className={`${MONO_LINK} ml-auto`}
+              href={hrefFor({ ...state, view: "", page: 1, doc: "" })}
+              data-tour="panel-action"
             >
-              {`View all ${fmt(total)} →`}
+              ← All panels
             </Link>
-          )
+          ) : (
+            total > shown && (
+              <Link
+                className={`${MONO_LINK} ml-auto`}
+                href={hrefFor({ ...state, view: source, page: 1, doc: "" })}
+                data-tour="panel-action"
+              >
+                {`View all ${fmt(total)} →`}
+              </Link>
+            )
+          )}
+        </header>
+        <h2 id={heading} className={H2}>
+          {PANEL_TITLE[source]}
+        </h2>
+        {total === 0 ? (
+          <p className="text-sm text-muted">No matches in this source.</p>
+        ) : (
+          <div className="flex flex-col gap-4">{cards}</div>
         )}
-      </header>
-      <h2 id={heading} className="h2">
-        {PANEL_TITLE[source]}
-      </h2>
-      {total === 0 ? (
-        <p className="muted-line">No matches in this source.</p>
-      ) : (
-        <div className="cards">{cards}</div>
-      )}
-      {full && <Pagination state={state} total={total} />}
-    </section>
+        {full && <Pagination state={state} total={total} />}
+      </section>
+    </Rise>
   );
 }
 
@@ -195,7 +200,7 @@ export function ResultPanels({
   data: SearchResponse;
 }) {
   return (
-    <div className="panels">
+    <div className="flex flex-col gap-12">
       {(state.view ? [state.view] : state.sources).map((source, i) => (
         <Panel
           key={`${source}-${state.page}`}

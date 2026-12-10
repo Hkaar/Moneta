@@ -85,7 +85,7 @@ export const HOME_SOURCE_COPY: Record<Source, { label: string; body: string; met
   },
 };
 
-export const FOOTER_NOTE = "Educational project. Not financial advice.";
+export const FOOTER_NOTE = "Copyright © 2026. Group 8, All rights reserved.";
 
 export const NAV_ITEMS = [
   { index: "01", label: "Search", href: "/" },

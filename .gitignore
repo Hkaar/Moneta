@@ -8,5 +8,7 @@ data/
 
 # Built indexes (about 300 MB; tenk docs.jsonl alone exceeds 100 MB) ship as an INDEX_URL tarball
 indexes/
+# The packed tarball is a build input for Render, never a git object (Way over the 100 MB blob limit)
+indexes.tar.gz
 # Run files are reproducible with 05_evaluate.py
 eval/runs/

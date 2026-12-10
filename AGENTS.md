@@ -33,7 +33,7 @@ If this file and the PRD disagree, the PRD wins; flag the mismatch so one of the
 | --- | --- |
 | Search | `bm25s` (NumPy/SciPy sparse BM25), PyStemmer, scikit-learn for TF-IDF |
 | Backend | Python 3.11, FastAPI, hosted on Render free plan (512 MB RAM, 0.1 CPU) |
-| Frontend | Next.js (App Router) + TypeScript + plain CSS + driver.js (guided tour), hosted on Vercel |
+| Frontend | Next.js (App Router) + TypeScript + Tailwind CSS v4 + Animate UI (`@animate-ui/react`, Radix primitives, `motion`) + driver.js (guided tour), hosted on Vercel |
 | Evaluation | `ir_measures`, SciPy (paired t-test), statsmodels (Fleiss' kappa) |
 | Data | `ir_datasets` (FiQA), Hugging Face `datasets` (EDGAR-CORPUS 2020), `requests` + BeautifulSoup (glossary) |
 
@@ -151,7 +151,7 @@ Keep `frontend/lib/types.ts` in sync with these shapes. Any API change updates b
 ## Frontend and design
 
 - Screens: Home, Results (with search options and source toggles), Document view (right-side panel driven by `?doc=`), No results, About the data, Evaluation.
-- Use only the tokens in `frontend/styles/tokens.css` (Ledger green palette). No hard-coded hex values in components.
+- Style with Tailwind utilities; colors, fonts and the type scale come from `frontend/styles/tokens.css` (`@theme`). No hard-coded hex values in components.
 
   | Token | Value |
   | --- | --- |

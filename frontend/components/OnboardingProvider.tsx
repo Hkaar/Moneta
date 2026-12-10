@@ -47,7 +47,7 @@ function restoreFocus(opener: HTMLElement | null): void {
     opener.focus();
     return;
   }
-  const target = document.querySelector<HTMLElement>(".searchbar-input") ?? document.querySelector<HTMLElement>("h1");
+  const target = document.querySelector<HTMLElement>("[data-search-input]") ?? document.querySelector<HTMLElement>("h1");
   if (!target) return;
   if (target.tabIndex < 0) target.tabIndex = -1;
   target.focus();
@@ -55,7 +55,7 @@ function restoreFocus(opener: HTMLElement | null): void {
 
 /** Overlay colour from the design tokens, so no hex value lives in a component. */
 function overlayColor(): string {
-  return getComputedStyle(document.documentElement).getPropertyValue("--ink").trim() || "black";
+  return getComputedStyle(document.documentElement).getPropertyValue("--color-overlay").trim() || "black";
 }
 
 /** Runs the driver.js tour for the current page: once on a first visit, and on demand from the sidebar. */

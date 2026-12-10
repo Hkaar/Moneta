@@ -1,39 +1,113 @@
+/* Colors are `static` so the vars always exist (tour.css and OnboardingProvider read them directly). */
+@theme static {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-bg: #FAFAF7;
+  --color-surface: #EEF2EE;
+  --color-line: #DDE3DD;
+  --color-ink: #0F1A14;
+  --color-muted: #5C6862;
+  --color-accent: #0F7B4F;
+  --color-accent-hover: color-mix(in srgb, var(--color-accent) 86%, var(--color-ink));
+  --color-marker: #BFF0D4;
+  --color-field: #FFFFFF;
+  --color-on-accent: #FFFFFF;
+  --color-tag-def: #0F7B4F;
+  --color-tag-com: #B45309;
+  --color-tag-fil: #1E40AF;
+  --color-tag-def-text: #0B6841;
+  --color-tag-com-text: #9A4507;
+  --color-tag-fil-text: #1E40AF;
+  --color-scrim: rgba(15, 26, 20, 0.4);
+  --color-overlay: #0F1A14; /* tour backdrop (driver.js applies its own opacity) */
+}
+
+/* Themes: `data-theme` on <html> (set before paint by the script in app/layout.tsx). Light is the default above. */
 :root {
-  --bg: #FAFAF7;
-  --surface: #EEF2EE;
-  --border: #DDE3DD;
-  --ink: #0F1A14;
-  --muted: #5C6862;
-  --accent: #0F7B4F;
-  --marker: #BFF0D4;
-  --field: #FFFFFF;
-  --on-accent: #FFFFFF;
-  --tag-def: #0F7B4F;
-  --tag-com: #B45309;
-  --tag-fil: #1E40AF;
-  --tag-def-text: #0B6841;
-  --tag-com-text: #9A4507;
-  --tag-fil-text: #1E40AF;
-  --scrim: rgba(15, 26, 20, 0.4);
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-bg: #121A16;
+  --color-surface: #1B2520;
+  --color-line: #2B3731;
+  --color-ink: #E8EFEA;
+  --color-muted: #9AA8A0;
+  --color-accent: #34C98A;
+  --color-marker: #1F5A3F;
+  --color-field: #18221D;
+  --color-on-accent: #06130C;
+  --color-tag-def: #34C98A;
+  --color-tag-com: #F59E3B;
+  --color-tag-fil: #7AA2F7;
+  --color-tag-def-text: #5FDBA5;
+  --color-tag-com-text: #F8B66A;
+  --color-tag-fil-text: #9DBBFA;
+  --color-scrim: rgba(0, 0, 0, 0.6);
+  --color-overlay: #000000;
+}
+:root[data-theme="black"] {
+  color-scheme: dark;
+  --color-bg: #000000;
+  --color-surface: #0C0F0D;
+  --color-line: #232B27;
+  --color-ink: #EDF2EF;
+  --color-muted: #9AA8A0;
+  --color-accent: #34C98A;
+  --color-marker: #1A4F37;
+  --color-field: #060807;
+  --color-on-accent: #06130C;
+  --color-tag-def: #34C98A;
+  --color-tag-com: #F59E3B;
+  --color-tag-fil: #7AA2F7;
+  --color-tag-def-text: #5FDBA5;
+  --color-tag-com-text: #F8B66A;
+  --color-tag-fil-text: #9DBBFA;
+  --color-scrim: rgba(0, 0, 0, 0.75);
+  --color-overlay: #000000;
+}
 
-  --s0_5: 4px;
-  --s1: 8px;
-  --s2: 16px;
-  --s3: 24px;
-  --s4: 32px;
-  --s6: 48px;
-  --s8: 64px;
-  --s12: 96px;
+@theme inline {
+  --font-sans: var(--font-inter), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-display: var(--font-cinzel), Georgia, serif;
+}
 
-  --radius: 8px;
-  --radius-sm: 4px;
+@theme {
+  /* type scale = the design's (size / line-height) pairs */
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 14px;
+  --text-sm--line-height: 20px;
+  --text-base: 16px;
+  --text-base--line-height: 26px;
+  --text-lg: 18px;
+  --text-lg--line-height: 26px;
+  --text-xl: 20px;
+  --text-xl--line-height: 28px;
+  --text-3xl: 28px;
+  --text-3xl--line-height: 36px;
+  --text-4xl: 36px;
+  --text-4xl--line-height: 44px;
+  --text-5xl: 48px;
+  --text-5xl--line-height: 56px;
 
-  --sans: var(--font-inter), system-ui, -apple-system, "Segoe UI", sans-serif;
-  --mono: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
-  --display: var(--font-cinzel), Georgia, serif;
+  /* the old mobile cut-off is max-width: 720px: `desk:` = >=721px, `max-desk:` = <=720px */
+  --breakpoint-*: initial;
+  --breakpoint-desk: 721px;
 
-  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
-  --dur-1: 150ms;
-  --dur-2: 260ms;
-  --dur-3: 480ms;
+  --default-transition-duration: 150ms;
+  --default-transition-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --animate-pulse-ring: pulse-ring 2.4s cubic-bezier(0.2, 0.7, 0.2, 1) infinite;
+  --animate-shimmer: shimmer 1.4s cubic-bezier(0.2, 0.7, 0.2, 1) infinite;
+
+  @keyframes pulse-ring {
+    0% { transform: scale(1); opacity: 0.5; }
+    70%, 100% { transform: scale(3); opacity: 0; }
+  }
+  @keyframes shimmer {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(100%); }
+  }
 }

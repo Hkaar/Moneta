@@ -9,6 +9,12 @@ import { ResultPanels } from "./ResultPanels";
 import { SearchBar } from "./SearchBar";
 import { SearchOptions } from "./SearchOptions";
 import { TopBar } from "./TopBar";
+import { Button } from "./ui/button";
+import { CheckRow } from "./ui/checkbox";
+import { RemovableChip } from "./ui/chip";
+import { Rise } from "./ui/rise";
+import { Skeleton } from "./ui/skeleton";
+import { LABEL } from "./ui/styles";
 import { getCompanies, search } from "@/lib/api";
 import { useLoadable } from "@/lib/hooks";
 import { ITEM_LABEL, JUMP_LABEL, SOURCE_CHECK_LABEL } from "@/lib/static";
@@ -149,162 +155,160 @@ export function ResultsView() {
   return (
     <>
       <TopBar crumb="/ moneta / search / results" status={status} />
-      <div className="content">
-        <div className="column">
-          <div className="results-head">
-            <div className="search-row">
-              <SearchBar
-                key={state.q}
-                size="compact"
-                initialValue={state.q}
-                onSubmit={(q) => go({ ...state, q, doc: "" })}
-              />
-              <div className="options-row">
-                <FilterMenu state={state} companies={companyList} />
-                <SearchOptions state={state} />
+      <div className="flex flex-1 justify-center px-8 pt-12 pb-24 max-desk:px-4 max-desk:pt-6 max-desk:pb-12">
+        <div className="flex w-full max-w-[880px] flex-col gap-12 max-desk:gap-10">
+          <Rise index={0}>
+            <div className="relative z-10 flex flex-col gap-4">
+              <div className="flex items-center gap-2 max-desk:relative max-desk:flex-wrap">
+                <SearchBar
+                  key={state.q}
+                  size="compact"
+                  initialValue={state.q}
+                  tourId="results-search"
+                  onSubmit={(q) => go({ ...state, q, doc: "" })}
+                />
+                <div className="contents max-desk:flex max-desk:flex-[1_0_100%] max-desk:gap-2 max-desk:[&>*]:flex-1">
+                  <FilterMenu state={state} companies={companyList} />
+                  <SearchOptions state={state} />
+                </div>
               </div>
-            </div>
 
-            {!state.view && (
-              <div
-                className="search-in"
-                role="group"
-                aria-labelledby="search-in-label"
-              >
-                <span id="search-in-label" className="label">
-                  search in:
-                </span>
-                {SOURCES.map((source) => {
-                  const checked = state.sources.includes(source);
-                  return (
-                    <label key={source} className="check">
-                      <input
-                        type="checkbox"
+              {!state.view && (
+                <div
+                  className="flex flex-wrap items-center gap-2"
+                  role="group"
+                  aria-labelledby="search-in-label"
+                  data-tour="search-in"
+                >
+                  <span id="search-in-label" className={LABEL}>
+                    search in:
+                  </span>
+                  {SOURCES.map((source) => {
+                    const checked = state.sources.includes(source);
+                    return (
+                      <CheckRow
+                        key={source}
                         checked={checked}
                         disabled={checked && state.sources.length === 1}
-                        onChange={() => toggleSource(source)}
-                      />
-                      {SOURCE_CHECK_LABEL[source]}
-                    </label>
-                  );
-                })}
-              </div>
-            )}
+                        onCheckedChange={() => toggleSource(source)}
+                      >
+                        {SOURCE_CHECK_LABEL[source]}
+                      </CheckRow>
+                    );
+                  })}
+                </div>
+              )}
 
-            {state.q === "" && (
-              <p className="muted-line">
-                Type a question to search the three sources.
-              </p>
-            )}
+              {state.q === "" && (
+                <p className="text-sm text-muted">
+                  Type a question to search the three sources.
+                </p>
+              )}
 
-            {state.q !== "" && (
-              <>
-                <p className="meta-line">
-                  <span>
-                    {noMatches
-                      ? "0 sources matched"
-                      : `${state.view ? 1 : selected.length} ${state.view ? "source" : "sources"} searched`}
-                    {shown ? `  |  ${seconds(shown.took_ms)}` : ""}
-                    {shown && shown.expanded_terms.length > 0
-                      ? "  |  also searched:"
-                      : ""}
-                  </span>
-                  {shown &&
-                    shown.expanded_terms.map((term) => (
-                      <span key={term} className="chip">
-                        {term}
-                        <button
-                          type="button"
-                          className="chip-remove"
-                          aria-label={`Remove ${term} from the search`}
-                          onClick={() =>
+              {state.q !== "" && (
+                <>
+                  <p className="flex flex-wrap items-center gap-2 font-mono text-xs whitespace-pre text-muted">
+                    <span>
+                      {noMatches
+                        ? "0 sources matched"
+                        : `${state.view ? 1 : selected.length} ${state.view ? "source" : "sources"} searched`}
+                      {shown ? `  |  ${seconds(shown.took_ms)}` : ""}
+                      {shown && shown.expanded_terms.length > 0
+                        ? "  |  also searched:"
+                        : ""}
+                    </span>
+                    {shown &&
+                      shown.expanded_terms.map((term) => (
+                        <RemovableChip
+                          key={term}
+                          label={term}
+                          removeLabel={`Remove ${term} from the search`}
+                          onRemove={() =>
                             go({ ...state, method: DEFAULT_METHOD })
                           }
-                        >
-                          ×
-                        </button>
-                      </span>
-                    ))}
-                </p>
+                        />
+                      ))}
+                  </p>
 
-                {(state.company !== "" || state.items.length > 0) && (
-                  <div className="filter-chips">
-                    <span className="label">filters:</span>
-                    {state.company !== "" && (
-                      <span className="chip">
-                        {`filings: ${companyName}`}
-                        <button
-                          type="button"
-                          className="chip-remove"
-                          aria-label="Remove company filter"
-                          onClick={() => go({ ...state, company: "" })}
-                        >
-                          ×
-                        </button>
-                      </span>
-                    )}
-                    {state.items.map((item) => (
-                      <span key={item} className="chip">
-                        {`filings: Item ${item} (${ITEM_LABEL[item]})`}
-                        <button
-                          type="button"
-                          className="chip-remove"
-                          aria-label={`Remove Item ${item} filter`}
-                          onClick={() =>
+                  {(state.company !== "" || state.items.length > 0) && (
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className={LABEL}>filters:</span>
+                      {state.company !== "" && (
+                        <RemovableChip
+                          label={`filings: ${companyName}`}
+                          removeLabel="Remove company filter"
+                          onRemove={() => go({ ...state, company: "" })}
+                        />
+                      )}
+                      {state.items.map((item) => (
+                        <RemovableChip
+                          key={item}
+                          label={`filings: Item ${item} (${ITEM_LABEL[item]})`}
+                          removeLabel={`Remove Item ${item} filter`}
+                          onRemove={() =>
                             go({
                               ...state,
                               items: state.items.filter((i) => i !== item),
                             })
                           }
-                        >
-                          ×
-                        </button>
-                      </span>
-                    ))}
-                  </div>
-                )}
+                        />
+                      ))}
+                    </div>
+                  )}
 
-                {!noMatches && !state.view && (
-                  <nav className="jump" aria-label="Jump to panel">
-                    <span>jump to:</span>
-                    {selected.map((source, i) => (
-                      <span key={source} className="jump-item">
-                        {i > 0 && <span aria-hidden="true">{"| "}</span>}
-                        <a href={`#panel-${source}`}>{JUMP_LABEL[source]}</a>
-                      </span>
-                    ))}
-                  </nav>
-                )}
-              </>
-            )}
-          </div>
+                  {!noMatches && !state.view && (
+                    <nav
+                      className="flex flex-wrap items-center gap-2 border-t border-line pt-3 font-mono text-xs text-muted"
+                      aria-label="Jump to panel"
+                    >
+                      <span>jump to:</span>
+                      {selected.map((source, i) => (
+                        <span key={source} className="inline-flex items-center gap-2">
+                          {i > 0 && <span aria-hidden="true">{"| "}</span>}
+                          <a
+                            href={`#panel-${source}`}
+                            className="font-medium text-accent underline decoration-1 underline-offset-[3px] hover:decoration-2"
+                          >
+                            {JUMP_LABEL[source]}
+                          </a>
+                        </span>
+                      ))}
+                    </nav>
+                  )}
+                </>
+              )}
+            </div>
+          </Rise>
 
           {state.q !== "" && (
             <>
               {failed && (
-                <div className="error-row">
-                  <p>Could not reach the search server.</p>
-                  <button
-                    type="button"
-                    className="btn btn-outline"
-                    onClick={() => setAttempt((a) => a + 1)}
-                  >
-                    Try again
-                  </button>
-                </div>
+                <Rise index={0}>
+                  <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-line px-6 py-4">
+                    <p>Could not reach the search server.</p>
+                    <Button
+                      variant="outline"
+                      onClick={() => setAttempt((a) => a + 1)}
+                    >
+                      Try again
+                    </Button>
+                  </div>
+                </Rise>
               )}
 
               {!failed && waiting && !shown && slow && (
-                <p className="muted-line">
+                <p className="text-sm text-muted">
                   The server is waking up. This can take about a minute.
                 </p>
               )}
 
               {!failed && !shown && (
-                <div className="cards" aria-label="Searching">
-                  <div className="skeleton skeleton-card" />
-                  <div className="skeleton skeleton-card" />
-                </div>
+                <Rise index={0}>
+                  <div className="flex flex-col gap-4" aria-label="Searching">
+                    <Skeleton className="h-40 rounded-lg" />
+                    <Skeleton className="h-40 rounded-lg" />
+                  </div>
+                </Rise>
               )}
 
               {!failed &&
@@ -322,14 +326,7 @@ export function ResultsView() {
         </div>
       </div>
 
-      {state.doc !== "" && (
-        <DocPanel
-          key={state.doc}
-          docId={state.doc}
-          state={state}
-          results={shown}
-        />
-      )}
+      <DocPanel docId={state.doc} state={state} results={shown} />
     </>
   );
 }

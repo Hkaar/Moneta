@@ -1,13 +1,15 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { HighlightText } from "@animate-ui/react/primitives/texts/highlight";
 import { ExampleChips } from "./ExampleChips";
 import { SearchBar } from "./SearchBar";
 import { TopBar } from "./TopBar";
+import { Rise } from "./ui/rise";
+import { H2, H3, H1, LABEL, LEAD } from "./ui/styles";
 import { EXAMPLE_QUERIES, FOOTER_NOTE, HOME_SOURCE_COPY, SOURCE_NAMES } from "@/lib/static";
 import { getSources } from "@/lib/api";
 import { useLoadable } from "@/lib/hooks";
-import { stagger } from "@/lib/motion";
 import { searchHref } from "@/lib/url";
 import { SOURCES } from "@/lib/types";
 
@@ -41,70 +43,87 @@ export function HomeView() {
       : sources.status === "error"
         ? "server unreachable"
         : "index ready | 3 sources";
-
   return (
     <>
       <TopBar crumb="/ moneta / search" status={status} />
-      <div className="content">
-        <div className="column column-home">
-          <section className="hero" aria-labelledby="hero-title">
-            <h1 id="hero-title" className="h1" style={stagger(0)}>
-              <span className="marker">Learn investing</span> by searching{" "}
-              <br />
-              real answers and real filings.
-            </h1>
-            <p className="lead" style={stagger(1)}>
-              Ask a finance question in plain words. We search a glossary, investor answers and annual reports, and show
-              each source in its own panel.
-            </p>
-            <div style={stagger(2)}>
-              <SearchBar onSubmit={(q) => router.push(searchHref(q))} />
-            </div>
-            <div style={stagger(3)}>
-              <ExampleChips queries={EXAMPLE_QUERIES} heading="/ try an example" />
-            </div>
+      <div className="flex flex-1 justify-center px-4 pt-6 pb-12 desk:px-8 desk:pt-12 desk:pb-24">
+        <div className="flex w-full max-w-[880px] flex-col gap-16 desk:gap-24">
+          <section className="flex flex-col gap-6 pt-4 desk:pt-12" aria-labelledby="hero-title">
+            <Rise index={0}>
+              <h1 id="hero-title" className={H1}>
+                <HighlightText
+                  text="Learn investing"
+                  delay={350}
+                  transition={{ duration: 0.7, ease: "easeInOut" }}
+                  className="rounded-xs bg-linear-to-r from-marker to-marker px-2"
+                />{" "}
+                by searching{" "}
+                <br className="max-desk:hidden" />
+                real answers and real filings.
+              </h1>
+            </Rise>
+            <Rise index={1}>
+              <p className={LEAD}>
+                Ask a finance question in plain words. We search a glossary, investor answers and annual reports, and
+                show each source in its own panel.
+              </p>
+            </Rise>
+            <Rise index={2}>
+              <div>
+                <SearchBar tourId="home-search" onSubmit={(q) => router.push(searchHref(q))} />
+              </div>
+            </Rise>
+            <Rise index={3}>
+              <div>
+                <ExampleChips queries={EXAMPLE_QUERIES} heading="/ try an example" />
+              </div>
+            </Rise>
           </section>
 
-          <section className="section" id="how-it-works" aria-labelledby="how-title">
-            <div className="section-head">
-              <p className="label">/ how it works</p>
-              <h2 id="how-title" className="h2">
+          <section className="flex flex-col gap-6" id="how-it-works" aria-labelledby="how-title">
+            <div className="flex flex-col gap-2">
+              <p className={LABEL}>/ how it works</p>
+              <h2 id="how-title" className={H2}>
                 How does it work?
               </h2>
             </div>
-            <ol className="steps">
+            <ol className="grid grid-cols-3 gap-8 max-desk:grid-cols-[minmax(0,1fr)]">
               {STEPS.map((step, i) => (
-                <li key={step.index} className="step" style={stagger(i)}>
-                  <p className="step-number">{`${step.index} /`}</p>
-                  <h3 className="step-title">{step.title}</h3>
-                  <p className="step-body">{step.body}</p>
-                </li>
+                <Rise key={step.index} index={i}>
+                  <li className="flex flex-col gap-3 border-t border-ink pt-4">
+                    <p className="font-mono text-[13px]/5 font-medium text-accent">{`${step.index} /`}</p>
+                    <h3 className={H3}>{step.title}</h3>
+                    <p className="text-muted">{step.body}</p>
+                  </li>
+                </Rise>
               ))}
             </ol>
           </section>
 
-          <section className="section" aria-labelledby="sources-title">
-            <div className="section-head">
-              <p className="label">/ sources</p>
-              <h2 id="sources-title" className="h2">
+          <section className="flex flex-col gap-6" aria-labelledby="sources-title">
+            <div className="flex flex-col gap-2">
+              <p className={LABEL}>/ sources</p>
+              <h2 id="sources-title" className={H2}>
                 What do we search?
               </h2>
             </div>
-            <div className="source-grid">
+            <div className="grid grid-cols-3 gap-4 max-desk:grid-cols-[minmax(0,1fr)]" data-tour="sources">
               {SOURCES.map((key, i) => (
-                <article key={key} className="source-card" style={stagger(i)}>
-                  <p className="label">{HOME_SOURCE_COPY[key].label}</p>
-                  <h3 className="source-title">{list?.find((s) => s.key === key)?.name ?? SOURCE_NAMES[key]}</h3>
-                  <p className="source-body">{HOME_SOURCE_COPY[key].body}</p>
-                  <p className="source-meta mono">{HOME_SOURCE_COPY[key].meta}</p>
-                </article>
+                <Rise key={key} index={i}>
+                  <article className="flex flex-col gap-3 rounded-lg border border-line p-6 squircle transition-[border-color,transform] duration-[260ms] hover:-translate-y-0.5 hover:border-muted">
+                    <p className={LABEL}>{HOME_SOURCE_COPY[key].label}</p>
+                    <h3 className={H3}>{list?.find((s) => s.key === key)?.name ?? SOURCE_NAMES[key]}</h3>
+                    <p className="text-muted">{HOME_SOURCE_COPY[key].body}</p>
+                    <p className="font-mono text-xs text-accent">{HOME_SOURCE_COPY[key].meta}</p>
+                  </article>
+                </Rise>
               ))}
             </div>
           </section>
 
-          <footer className="site-foot">
+          <footer className="flex flex-wrap justify-between gap-2 border-t border-line pt-6 font-mono text-xs whitespace-pre-wrap text-muted">
             <p>{FOOTER_NOTE}</p>
-            <p className="mono">/ moneta  |  information retrieval course project</p>
+            <p className="font-mono">/ moneta  |  information retrieval course project</p>
           </footer>
         </div>
       </div>
