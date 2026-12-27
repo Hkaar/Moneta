@@ -2,9 +2,10 @@
 
 import { TopBar } from "./TopBar";
 import { Tag } from "./Tag";
+import { Button } from "./ui/button";
 import { Rise } from "./ui/rise";
 import { Skeleton } from "./ui/skeleton";
-import { H1, LEAD, MONO_LINK, MONO_META } from "./ui/styles";
+import { H1, LEAD } from "./ui/styles";
 import { getSources } from "@/lib/api";
 import { useLoadable } from "@/lib/hooks";
 
@@ -14,7 +15,7 @@ export function AboutView() {
 
   return (
     <>
-      <TopBar crumb="/ moneta / about the data" status="read-only | 3 sources" />
+      <TopBar crumb="About the data" status="Read-only · 3 sources" />
       <div className="flex flex-1 justify-center px-4 pt-6 pb-12 desk:px-8 desk:pt-12 desk:pb-24">
         <div className="flex w-full max-w-[880px] flex-col gap-10 desk:gap-12">
           <header className="flex flex-col gap-6">
@@ -40,9 +41,8 @@ export function AboutView() {
             sources.data.map((source, index) => (
               <Rise key={source.key} index={index}>
                 <article className="flex flex-col gap-4 rounded-lg border border-line bg-bg p-6">
-                  <div className="flex items-center justify-between gap-3">
+                  <div className="flex">
                     <Tag source={source.key} />
-                    <span className={MONO_META}>{`source ${index + 1} / ${sources.data.length}`}</span>
                   </div>
                   <h2 className="text-xl font-semibold">{source.name}</h2>
                   <p>{source.description}</p>
@@ -65,9 +65,11 @@ export function AboutView() {
                     ))}
                   </dl>
                   <div className="flex flex-wrap items-center gap-3 pt-2">
-                    <a className={MONO_LINK} href={source.url} target="_blank" rel="noopener noreferrer">
-                      Open the original dataset →
-                    </a>
+                    <Button asChild variant="secondary" size="sm">
+                      <a href={source.url} target="_blank" rel="noopener noreferrer">
+                        Open the original dataset
+                      </a>
+                    </Button>
                     <span className="font-mono text-xs text-muted [overflow-wrap:anywhere]">
                       {source.url.replace(/^https?:\/\/(www\.)?/, "")}
                     </span>

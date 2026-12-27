@@ -42,12 +42,12 @@ export function EvaluationView() {
 
   const status =
     evaluation.status === "loading"
-      ? "loading…"
+      ? "Loading…"
       : evaluation.status === "error"
-        ? "server unreachable"
+        ? "Server unreachable"
         : summary
-          ? "test set | published numbers"
-          : "no results yet";
+          ? "Test set · published numbers"
+          : "No results yet";
 
   const tiles = [
     { label: "nDCG@10 · FiQA", value: formatScore(bestNdcg), note: bestNdcgRun ? `best run: ${bestNdcgRun}` : "n/a" },
@@ -58,7 +58,7 @@ export function EvaluationView() {
 
   return (
     <>
-      <TopBar crumb="/ moneta / evaluation" status={status} />
+      <TopBar crumb="Evaluation" status={status} />
       <div className="flex flex-1 justify-center px-4 pt-6 pb-12 desk:px-8 desk:pt-12 desk:pb-24">
         <div className="flex w-full max-w-[880px] flex-col gap-10 desk:gap-16">
           <header className="flex flex-col gap-6">
@@ -69,7 +69,7 @@ export function EvaluationView() {
           <section className="grid grid-cols-4 gap-4 max-desk:grid-cols-2" aria-label="Headline numbers">
             {tiles.map((tile, i) => (
               <Rise key={tile.label} index={i}>
-                <div className="flex flex-col gap-2 rounded-lg border border-line p-6 transition-[border-color,transform] duration-[260ms] hover:-translate-y-0.5 hover:border-muted">
+                <div className="flex flex-col gap-2 rounded-lg border border-line p-6">
                   <p className={LABEL}>{tile.label}</p>
                   <p className="text-[40px]/12 font-medium">{tile.value}</p>
                   <p className={LABEL}>{tile.note}</p>
@@ -79,12 +79,9 @@ export function EvaluationView() {
           </section>
 
           <section className="flex flex-col gap-6" aria-labelledby="runs-title">
-            <div className="flex flex-col gap-2">
-              <p className={LABEL}>/ runs</p>
-              <h2 id="runs-title" className={H2}>
-                Which run works best?
-              </h2>
-            </div>
+            <h2 id="runs-title" className={H2}>
+              Which run works best?
+            </h2>
             <div className="overflow-x-auto rounded-lg border border-line squircle">
               <table className="w-full border-collapse text-sm">
                 <thead>
@@ -137,12 +134,9 @@ export function EvaluationView() {
           </section>
 
           <section className="flex flex-col gap-6" aria-labelledby="metrics-title">
-            <div className="flex flex-col gap-2">
-              <p className={LABEL}>/ metrics</p>
-              <h2 id="metrics-title" className={H2}>
-                What do these numbers mean?
-              </h2>
-            </div>
+            <h2 id="metrics-title" className={H2}>
+              What do these numbers mean?
+            </h2>
             <dl className="my-4 flex flex-col gap-4">
               <div className="flex gap-4 max-desk:flex-col max-desk:gap-1">
                 <dt className="w-22 flex-none font-mono text-[12px]/[26px] text-accent max-desk:leading-4">nDCG@10</dt>

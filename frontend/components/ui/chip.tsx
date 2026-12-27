@@ -17,7 +17,7 @@ export function RemovableChip({
         type="button"
         aria-label={removeLabel}
         onClick={onRemove}
-        className="border-0 bg-transparent p-0 font-mono text-[13px]/5 font-medium text-muted transition-colors hover:text-ink"
+        className="-mr-2 inline-flex size-7 items-center justify-center rounded-sm text-base text-muted transition-colors hover:bg-line hover:text-ink"
       >
         ×
       </button>

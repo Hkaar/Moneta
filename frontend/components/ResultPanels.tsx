@@ -1,11 +1,13 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { Chevron } from "./Chevron";
 import { Pagination } from "./Pagination";
 import { Tag } from "./Tag";
 import { Badge } from "@/components/ui/badge";
+import { Button, buttonClass } from "@/components/ui/button";
 import { Rise } from "@/components/ui/rise";
-import { CARD, H2, LABEL, MONO_LINK } from "@/components/ui/styles";
-import { PANEL_NUMBER, PANEL_TITLE } from "@/lib/static";
+import { CARD, H2, LABEL } from "@/components/ui/styles";
+import { PANEL_TITLE, VIEW_ALL_NOUN } from "@/lib/static";
 import { hrefFor, type ResultsState } from "@/lib/url";
 import type { SearchResponse, Source } from "@/lib/types";
 
@@ -51,7 +53,15 @@ function ResultCard({
             )}
           </div>
           <p className="block text-base" dangerouslySetInnerHTML={{ __html: snippet }} />
-          {footer}
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>{footer}</div>
+            <span
+              aria-hidden="true"
+              className={`${buttonClass("secondary", "sm")} ml-auto group-hover:border-ink group-hover:bg-surface`}
+            >
+              Read full text
+            </span>
+          </div>
         </article>
       </Link>
     </Rise>
@@ -152,29 +162,17 @@ function Panel({
         data-tour="panel"
       >
         <header className="flex min-h-6 flex-wrap items-center gap-3">
-          <span className="font-mono text-[13px]/5 font-medium text-muted">{PANEL_NUMBER[source]} /</span>
           <Tag source={source} />
           <span className="font-mono text-xs font-normal text-muted">
             {countLabel(source, shown, total, data.offset, full)}
           </span>
-          {full ? (
-            <Link
-              className={`${MONO_LINK} ml-auto`}
-              href={hrefFor({ ...state, view: "", page: 1, doc: "" })}
-              data-tour="panel-action"
-            >
-              ← All panels
-            </Link>
-          ) : (
-            total > shown && (
-              <Link
-                className={`${MONO_LINK} ml-auto`}
-                href={hrefFor({ ...state, view: source, page: 1, doc: "" })}
-                data-tour="panel-action"
-              >
-                {`View all ${fmt(total)} →`}
+          {full && (
+            <Button asChild variant="secondary" size="sm" className="ml-auto">
+              <Link href={hrefFor({ ...state, view: "", page: 1, doc: "" })} data-tour="panel-action">
+                <Chevron className="rotate-90" />
+                Back to all sources
               </Link>
-            )
+            </Button>
           )}
         </header>
         <h2 id={heading} className={H2}>
@@ -184,6 +182,13 @@ function Panel({
           <p className="text-sm text-muted">No matches in this source.</p>
         ) : (
           <div className="flex flex-col gap-4">{cards}</div>
+        )}
+        {!full && total > shown && (
+          <Button asChild variant="secondary" className="w-full">
+            <Link href={hrefFor({ ...state, view: source, page: 1, doc: "" })} data-tour="panel-action">
+              {`View all ${fmt(total)} ${VIEW_ALL_NOUN[source]}`}
+            </Link>
+          </Button>
         )}
         {full && <Pagination state={state} total={total} />}
       </section>

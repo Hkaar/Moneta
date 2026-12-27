@@ -26,7 +26,7 @@ export function ThemeSwitcher() {
 
   return (
     <div className="flex flex-col gap-2" role="radiogroup" aria-label="Theme">
-      <span className={LABEL}>/ theme</span>
+      <span className={LABEL}>Theme</span>
       <div className="grid grid-cols-3 gap-1 rounded-lg border border-line bg-field p-1 squircle">
         {THEMES.map((t) => (
           <button

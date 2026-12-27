@@ -14,10 +14,10 @@ import { CheckRow } from "./ui/checkbox";
 import { RemovableChip } from "./ui/chip";
 import { Rise } from "./ui/rise";
 import { Skeleton } from "./ui/skeleton";
-import { LABEL } from "./ui/styles";
+import { CHIP, LABEL } from "./ui/styles";
 import { getCompanies, search } from "@/lib/api";
 import { useLoadable } from "@/lib/hooks";
-import { ITEM_LABEL, JUMP_LABEL, SOURCE_CHECK_LABEL } from "@/lib/static";
+import { ITEM_LABEL, SOURCE_CHECK_LABEL, TAG_LABEL } from "@/lib/static";
 import {
   DEFAULT_METHOD,
   PAGE_SIZE,
@@ -132,12 +132,12 @@ export function ResultsView() {
     companyList.find((c) => c.ticker === state.company)?.name ?? state.company;
 
   const status = failed
-    ? "offline"
+    ? "Offline"
     : shown
       ? shown.totals.glossary + shown.totals.fiqa + shown.totals.tenk === 0
-        ? `0 matches | ${seconds(shown.took_ms)}`
-        : `${selected.length} sources | ${seconds(shown.took_ms)}`
-      : "searching…";
+        ? `0 matches · ${seconds(shown.took_ms)}`
+        : `${selected.length} sources · ${seconds(shown.took_ms)}`
+      : "Searching…";
 
   /** Any change to the query, sources or filters starts again at page 1 of that view. */
   function go(next: ResultsState) {
@@ -154,7 +154,7 @@ export function ResultsView() {
 
   return (
     <>
-      <TopBar crumb="/ moneta / search / results" status={status} />
+      <TopBar crumb="Results" status={status} />
       <div className="flex flex-1 justify-center px-8 pt-12 pb-24 max-desk:px-4 max-desk:pt-6 max-desk:pb-12">
         <div className="flex w-full max-w-[880px] flex-col gap-12 max-desk:gap-10">
           <Rise index={0}>
@@ -175,13 +175,13 @@ export function ResultsView() {
 
               {!state.view && (
                 <div
-                  className="flex flex-wrap items-center gap-2"
+                  className="flex flex-wrap items-center gap-2 max-desk:flex-col max-desk:items-start max-desk:gap-0"
                   role="group"
                   aria-labelledby="search-in-label"
                   data-tour="search-in"
                 >
                   <span id="search-in-label" className={LABEL}>
-                    search in:
+                    Search in
                   </span>
                   {SOURCES.map((source) => {
                     const checked = state.sources.includes(source);
@@ -207,28 +207,31 @@ export function ResultsView() {
 
               {state.q !== "" && (
                 <>
-                  <p className="flex flex-wrap items-center gap-2 font-mono text-xs whitespace-pre text-muted">
+                  <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-muted">
                     <span>
                       {noMatches
                         ? "0 sources matched"
                         : `${state.view ? 1 : selected.length} ${state.view ? "source" : "sources"} searched`}
-                      {shown ? `  |  ${seconds(shown.took_ms)}` : ""}
-                      {shown && shown.expanded_terms.length > 0
-                        ? "  |  also searched:"
-                        : ""}
+                      {shown ? ` · ${seconds(shown.took_ms)}` : ""}
                     </span>
-                    {shown &&
-                      shown.expanded_terms.map((term) => (
-                        <RemovableChip
-                          key={term}
-                          label={term}
-                          removeLabel={`Remove ${term} from the search`}
-                          onRemove={() =>
-                            go({ ...state, method: DEFAULT_METHOD })
-                          }
-                        />
-                      ))}
-                  </p>
+                    {shown && shown.expanded_terms.length > 0 && (
+                      <>
+                        <span>Also searched:</span>
+                        {shown.expanded_terms.map((term) => (
+                          <span key={term} className={CHIP}>
+                            {term}
+                          </span>
+                        ))}
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          onClick={() => go({ ...state, method: DEFAULT_METHOD })}
+                        >
+                          Turn off expansion
+                        </Button>
+                      </>
+                    )}
+                  </div>
 
                   {(state.company !== "" || state.items.length > 0) && (
                     <div className="flex flex-wrap items-center gap-2">
@@ -261,17 +264,11 @@ export function ResultsView() {
                       className="flex flex-wrap items-center gap-2 border-t border-line pt-3 font-mono text-xs text-muted"
                       aria-label="Jump to panel"
                     >
-                      <span>jump to:</span>
-                      {selected.map((source, i) => (
-                        <span key={source} className="inline-flex items-center gap-2">
-                          {i > 0 && <span aria-hidden="true">{"| "}</span>}
-                          <a
-                            href={`#panel-${source}`}
-                            className="font-medium text-accent underline decoration-1 underline-offset-[3px] hover:decoration-2"
-                          >
-                            {JUMP_LABEL[source]}
-                          </a>
-                        </span>
+                      <span>Jump to</span>
+                      {selected.map((source) => (
+                        <Button key={source} asChild variant="secondary" size="sm">
+                          <a href={`#panel-${source}`}>{TAG_LABEL[source]}</a>
+                        </Button>
                       ))}
                     </nav>
                   )}
@@ -287,7 +284,7 @@ export function ResultsView() {
                   <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-line px-6 py-4">
                     <p>Could not reach the search server.</p>
                     <Button
-                      variant="outline"
+                      variant="secondary"
                       onClick={() => setAttempt((a) => a + 1)}
                     >
                       Try again

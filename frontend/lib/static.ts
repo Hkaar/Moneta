@@ -34,17 +34,11 @@ export const PANEL_TITLE: Record<Source, string> = {
   tenk: "How do real companies describe it?",
 };
 
-/** Fixed panel order (AGENTS: no reordering). */
-export const PANEL_NUMBER: Record<Source, string> = {
-  glossary: "01",
-  fiqa: "02",
-  tenk: "03",
-};
-
-export const JUMP_LABEL: Record<Source, string> = {
-  glossary: "01 definition",
-  fiqa: "02 community answers",
-  tenk: "03 seen in filings",
+/** Plural noun in the overview "View all N …" button. */
+export const VIEW_ALL_NOUN: Record<Source, string> = {
+  glossary: "definitions",
+  fiqa: "community answers",
+  tenk: "filing passages",
 };
 
 export const ITEM_LABEL: Record<TenkItem, string> = {
@@ -67,19 +61,16 @@ export const EXAMPLE_QUERIES = [
 ] as const;
 
 /** Home source cards: static design copy; the API supplies only names. */
-export const HOME_SOURCE_COPY: Record<Source, { label: string; body: string; meta: string }> = {
+export const HOME_SOURCE_COPY: Record<Source, { body: string; meta: string }> = {
   glossary: {
-    label: "source 1 | glossary",
     body: "Plain-language definitions of investing terms.",
     meta: "1 definition per search",
   },
   fiqa: {
-    label: "source 2 | community",
     body: "57,638 answers written by investors, 2009–2017.",
     meta: "opinions, not advice",
   },
   tenk: {
-    label: "source 3 | filings",
     body: "Passages from companies' yearly SEC filings.",
     meta: "real company language",
   },
@@ -88,16 +79,16 @@ export const HOME_SOURCE_COPY: Record<Source, { label: string; body: string; met
 export const FOOTER_NOTE = "Copyright © 2026. Group 8, All rights reserved.";
 
 export const NAV_ITEMS = [
-  { index: "01", label: "Search", href: "/" },
-  { index: "02", label: "How it works", href: "/#how-it-works" },
-  { index: "03", label: "About the data", href: "/about" },
-  { index: "04", label: "Evaluation", href: "/evaluation" },
+  { label: "Search", href: "/" },
+  { label: "How it works", href: "/#how-it-works" },
+  { label: "About the data", href: "/about" },
+  { label: "Evaluation", href: "/evaluation" },
 ] as const;
 
 /** Topbar breadcrumb per route. */
 export function crumbFor(pathname: string): string {
-  if (pathname.startsWith("/search")) return "/ moneta / search / results";
-  if (pathname.startsWith("/about")) return "/ moneta / about the data";
-  if (pathname.startsWith("/evaluation")) return "/ moneta / evaluation";
-  return "/ moneta / search";
+  if (pathname.startsWith("/search")) return "Results";
+  if (pathname.startsWith("/about")) return "About the data";
+  if (pathname.startsWith("/evaluation")) return "Evaluation";
+  return "Search";
 }

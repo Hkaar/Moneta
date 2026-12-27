@@ -4,12 +4,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
+import { Chevron } from "./Chevron";
 import { Tag } from "./Tag";
 import { Badge } from "./ui/badge";
+import { Button } from "./ui/button";
 import { Rise } from "./ui/rise";
 import { Sheet, SheetClose, SheetContent, SheetTitle } from "./ui/sheet";
 import { Skeleton } from "./ui/skeleton";
-import { H2, H3, LABEL, MONO_LINK, MONO_META } from "./ui/styles";
+import { H2, H3, LABEL } from "./ui/styles";
 import { getDocument } from "@/lib/api";
 import { SOURCE_NOUN } from "@/lib/static";
 import { hrefFor, type ResultsState } from "@/lib/url";
@@ -44,7 +46,7 @@ function listFor(
 function metaLine(doc: DocumentResponse): string {
   if (doc.source === "tenk") {
     const m = doc.meta;
-    return `${m.company} · ${m.ticker} · ${m.year} · Item ${m.item} (${m.item_label}) · passage ${m.passage + 1} of ${m.passage_count}`;
+    return `${m.company} · ${m.ticker} · ${m.year} · Item ${m.item} (${m.item_label})`;
   }
   if (doc.source === "fiqa") {
     const q = doc.meta.question;
@@ -54,7 +56,7 @@ function metaLine(doc: DocumentResponse): string {
 }
 
 function heading(doc: DocumentResponse): string {
-  if (doc.source === "tenk") return `${doc.meta.company} annual report (10-K)`;
+  if (doc.source === "tenk") return `${doc.meta.company} annual report (10\u2011K)`;
   if (doc.source === "fiqa") return "Investor answer";
   return doc.title;
 }
@@ -169,38 +171,14 @@ function DocBody({
     <div className="flex h-full flex-col">
       <header className="flex h-16 flex-none items-center justify-between gap-4 border-b border-line bg-bg px-6 max-desk:px-4">
         <SheetClose asChild>
-          <button type="button" className={MONO_LINK}>
-            ← Back to results
-          </button>
+          <Button ref={closeButton} type="button" variant="secondary" size="sm">
+            <Chevron className="rotate-90" />
+            Back to results
+          </Button>
         </SheetClose>
-        <div className="flex items-center gap-4">
-          {index >= 0 && source && (
-            <span className={MONO_META}>{`result ${(results?.offset ?? 0) + index + 1} of ${state.view === source && results ? results.totals[source].toLocaleString("en-US") : rows.length}  |  ${SOURCE_NOUN[source]}`}</span>
-          )}
-          <SheetClose asChild>
-            <button
-              ref={closeButton}
-              type="button"
-              aria-label="Close"
-              className="inline-flex size-10 items-center justify-center rounded-lg border border-muted bg-field squircle transition-colors hover:bg-surface active:scale-[0.94]"
-            >
-              <svg
-                width="12"
-                height="12"
-                viewBox="0 0 12 12"
-                fill="none"
-                aria-hidden="true"
-              >
-                <path
-                  d="M1 1l10 10M11 1L1 11"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                />
-              </svg>
-            </button>
-          </SheetClose>
-        </div>
+        {index >= 0 && source && (
+          <span className={`${LABEL} min-w-0 truncate`}>{`result ${(results?.offset ?? 0) + index + 1} of ${state.view === source && results ? results.totals[source].toLocaleString("en-US") : rows.length} · ${SOURCE_NOUN[source]}`}</span>
+        )}
       </header>
 
       <div className="flex-1 overflow-y-auto">
@@ -246,41 +224,57 @@ function DocBody({
               </div>
               {doc.source === "tenk" && (
                 <nav
-                  className="flex items-center justify-between gap-4 border-b border-line py-2 font-mono text-xs whitespace-pre text-muted"
+                  className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 border-b border-line pb-3"
                   aria-label="Passages"
                 >
                   {doc.prev_id ? (
-                    <Link
-                      className={MONO_LINK}
-                      href={hrefFor({ ...state, doc: doc.prev_id })}
-                      replace
-                      scroll={false}
-                    >
-                      ← Previous passage
-                    </Link>
+                    <Button asChild variant="secondary" size="sm" className="justify-self-start">
+                      <Link
+                        href={hrefFor({ ...state, doc: doc.prev_id })}
+                        replace
+                        scroll={false}
+                        aria-label="Previous passage"
+                      >
+                        <Chevron className="rotate-90" />
+                        Previous
+                      </Link>
+                    </Button>
                   ) : (
-                    <span className="min-w-px" />
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      className="justify-self-start"
+                      aria-label="Previous passage"
+                      disabled
+                    >
+                      <Chevron className="rotate-90" />
+                      Previous
+                    </Button>
                   )}
-                  <span>
-                    {[
-                      doc.prev_id ? doc.meta.passage : null,
-                      doc.meta.passage + 1,
-                      doc.next_id ? doc.meta.passage + 2 : null,
-                    ]
-                      .filter((n): n is number => n !== null)
-                      .join("  |  ")}
-                  </span>
+                  <span className={LABEL}>{`Passage ${doc.meta.passage + 1} of ${doc.meta.passage_count}`}</span>
                   {doc.next_id ? (
-                    <Link
-                      className={MONO_LINK}
-                      href={hrefFor({ ...state, doc: doc.next_id })}
-                      replace
-                      scroll={false}
-                    >
-                      Next passage →
-                    </Link>
+                    <Button asChild variant="secondary" size="sm" className="justify-self-end">
+                      <Link
+                        href={hrefFor({ ...state, doc: doc.next_id })}
+                        replace
+                        scroll={false}
+                        aria-label="Next passage"
+                      >
+                        Next
+                        <Chevron className="-rotate-90" />
+                      </Link>
+                    </Button>
                   ) : (
-                    <span className="min-w-px" />
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      className="justify-self-end"
+                      aria-label="Next passage"
+                      disabled
+                    >
+                      Next
+                      <Chevron className="-rotate-90" />
+                    </Button>
                   )}
                 </nav>
               )}
@@ -295,21 +289,19 @@ function DocBody({
                   aria-labelledby="explain-title"
                 >
                   <div className="flex items-start justify-between gap-4">
-                    <div className="flex flex-col gap-1">
-                      <p className={LABEL}>/ why this matched</p>
-                      <h3 id="explain-title" className={H3}>
-                        Why did this match?
-                      </h3>
-                    </div>
-                    <button
+                    <h3 id="explain-title" className={H3}>
+                      Why did this match?
+                    </h3>
+                    <Button
                       type="button"
-                      className={MONO_LINK}
+                      variant="secondary"
+                      size="sm"
                       aria-expanded={showExplain}
                       aria-controls="explain-body"
                       onClick={toggleExplain}
                     >
-                      {showExplain ? "Hide" : "Show"}
-                    </button>
+                      {showExplain ? "Hide details" : "Show details"}
+                    </Button>
                   </div>
                   {showExplain && (
                     <div id="explain-body" className="flex flex-col gap-4">

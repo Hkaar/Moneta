@@ -12,9 +12,6 @@ export function ExampleChips({ queries, heading }: { queries: readonly string[];
         {queries.map((q, i) => (
           <Rise key={q} index={i + 2}>
             <Link href={searchHref(q)} className={CHIP_LINK}>
-              <span className="font-medium text-accent" aria-hidden="true">
-                /
-              </span>
               {q}
             </Link>
           </Rise>

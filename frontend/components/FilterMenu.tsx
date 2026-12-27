@@ -10,7 +10,6 @@ import {
   FIELD,
   FIELD_CONTROL,
   FIELD_LABEL,
-  LINK_BUTTON,
   POPOVER_FOOT,
   POPOVER_NOTE,
   POPOVER_SECTION,
@@ -58,8 +57,8 @@ export function FilterMenu({ state, companies }: { state: ResultsState; companie
         Filter results
         {active > 0 && <Count>{active}</Count>}
       </PopoverTrigger>
-      <PopoverContent title="filter results" meta={`${active} active`}>
-        <p className={POPOVER_SECTION}>/ filings</p>
+      <PopoverContent title="Filter results" meta={`${active} active`}>
+        <p className={POPOVER_SECTION}>Filings</p>
         <div className={FIELD}>
           <label className={FIELD_LABEL} htmlFor="filter-company">
             Company
@@ -93,9 +92,9 @@ export function FilterMenu({ state, companies }: { state: ResultsState; companie
         </div>
         <p className={POPOVER_NOTE}>The definition and community answers panels are not filtered.</p>
         <div className={POPOVER_FOOT}>
-          <button type="button" className={LINK_BUTTON} onClick={() => setDraft({ company: "", items: [] })}>
+          <Button variant="secondary" onClick={() => setDraft({ company: "", items: [] })}>
             Clear all
-          </button>
+          </Button>
           <Button variant="primary" onClick={apply}>
             Apply filters
           </Button>

@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { MONO_LINK } from "@/components/ui/styles";
+import { Chevron } from "./Chevron";
+import { Button } from "@/components/ui/button";
 import { MAX_RESULTS, PAGE_SIZE, hrefFor, type ResultsState } from "@/lib/url";
 
 /** Page numbers around the current page, with ellipses for the gaps. */
@@ -20,7 +21,7 @@ function pageItems(
   return out;
 }
 
-/** Previous / numbered / next links for the single-source view; every link is a real URL. */
+/** Previous / numbered / next buttons for the single-source view; every enabled one is a real URL. */
 export function Pagination({
   state,
   total,
@@ -40,11 +41,17 @@ export function Pagination({
       aria-label="Result pages"
     >
       {page > 1 ? (
-        <Link className={MONO_LINK} href={go(page - 1)}>
-          ← Previous
-        </Link>
+        <Button asChild variant="secondary" size="sm">
+          <Link href={go(page - 1)}>
+            <Chevron className="rotate-90" />
+            Previous
+          </Link>
+        </Button>
       ) : (
-        <span className="px-1 py-0.5 text-muted opacity-50">← Previous</span>
+        <Button variant="secondary" size="sm" disabled>
+          <Chevron className="rotate-90" />
+          Previous
+        </Button>
       )}
       <ol className="flex items-center gap-1 max-desk:order-3 max-desk:flex-[1_0_100%] max-desk:justify-center">
         {pageItems(page, pages).map((item) =>
@@ -54,24 +61,31 @@ export function Pagination({
             </li>
           ) : (
             <li key={item}>
-              <Link
-                className="inline-flex h-8 min-w-8 items-center justify-center rounded-lg border border-transparent px-2 text-muted no-underline transition-colors hover:border-line hover:text-ink aria-[current=page]:border-muted aria-[current=page]:bg-field aria-[current=page]:font-medium aria-[current=page]:text-ink"
-                href={go(item)}
-                aria-current={item === page ? "page" : undefined}
-                aria-label={`Page ${item}`}
-              >
-                {item}
-              </Link>
+              <Button asChild size="sm" variant={item === page ? "primary" : "secondary"} className="min-w-9">
+                <Link
+                  href={go(item)}
+                  aria-current={item === page ? "page" : undefined}
+                  aria-label={`Page ${item}`}
+                >
+                  {item}
+                </Link>
+              </Button>
             </li>
           ),
         )}
       </ol>
       {page < pages ? (
-        <Link className={MONO_LINK} href={go(page + 1)}>
-          Next →
-        </Link>
+        <Button asChild variant="secondary" size="sm">
+          <Link href={go(page + 1)}>
+            Next
+            <Chevron className="-rotate-90" />
+          </Link>
+        </Button>
       ) : (
-        <span className="px-1 py-0.5 text-muted opacity-50">Next →</span>
+        <Button variant="secondary" size="sm" disabled>
+          Next
+          <Chevron className="-rotate-90" />
+        </Button>
       )}
       {total > MAX_RESULTS && (
         <p className="flex-[1_0_100%] font-mono text-xs text-muted">{`Showing the top ${MAX_RESULTS.toLocaleString("en-US")} of ${total.toLocaleString("en-US")} results.`}</p>

@@ -4,16 +4,15 @@ import { useId, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 
 const SIZE = {
-  large: { box: "h-16 py-3 pr-3 pl-6", prompt: "text-[18px]/6", input: "text-lg" },
+  large: { box: "h-16 py-3 pr-3 pl-6", input: "text-lg" },
   compact: {
     box: "h-12 flex-[1_1_280px] py-1 pr-1 pl-4 max-desk:basis-full",
-    prompt: "text-sm/5",
     input: "text-base/6",
   },
 };
 
 /**
- * Query field with a mono "/" prefix and a Search button.
+ * Query field with a Search button.
  * The parent should pass `key={initialValue}` so a new URL query resets the field.
  */
 export function SearchBar({
@@ -47,12 +46,6 @@ export function SearchBar({
       <label htmlFor={inputId} className="sr-only">
         Search question
       </label>
-      <span
-        className={`font-mono font-medium text-accent ${style.prompt}`}
-        aria-hidden="true"
-      >
-        /
-      </span>
       <input
         id={inputId}
         data-search-input

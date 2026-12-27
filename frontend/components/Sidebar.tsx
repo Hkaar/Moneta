@@ -31,17 +31,16 @@ function SidebarNav({ onNavigate, className }: { onNavigate: () => void; classNa
         <Link href="/" className="self-start no-underline" aria-label="Moneta home">
           <Logo />
         </Link>
-        <p className={LABEL}>/ learn the market by searching</p>
+        <p className={LABEL}>Learn the market by searching</p>
       </div>
 
-      <Button asChild variant="outline" className="w-full">
+      <Button asChild variant="secondary" className="w-full">
         <Link href="/" onClick={onNavigate}>
-          + New search
+          New search
         </Link>
       </Button>
 
-      <nav className="flex flex-col gap-2" aria-label="Primary">
-        <p className={LABEL}>/ navigate</p>
+      <nav aria-label="Primary">
         <ul className="flex flex-col gap-2">
           {NAV_ITEMS.map((item) => {
             const active = isActive(pathname, item.href);
@@ -49,12 +48,11 @@ function SidebarNav({ onNavigate, className }: { onNavigate: () => void; classNa
               <li key={item.href}>
                 <Link
                   href={item.href}
-                  className="group flex h-10 items-center gap-3 rounded-lg border border-transparent px-3 text-sm text-muted no-underline squircle transition-[background-color,border-color,color,transform] duration-[260ms] hover:translate-x-0.5 hover:text-ink aria-[current=page]:border-line aria-[current=page]:bg-field aria-[current=page]:font-medium aria-[current=page]:text-ink aria-[current=page]:hover:translate-x-0"
+                  className="flex h-10 items-center gap-3 rounded-lg border border-transparent px-3 text-sm text-muted no-underline squircle transition-[background-color,border-color,color,transform] duration-[260ms] hover:translate-x-0.5 hover:text-ink aria-[current=page]:border-line aria-[current=page]:bg-field aria-[current=page]:font-medium aria-[current=page]:text-ink aria-[current=page]:hover:translate-x-0"
                   aria-current={active ? "page" : undefined}
                   onClick={onNavigate}
                 >
-                  <span className="font-mono text-xs group-aria-[current=page]:text-accent">{item.index}</span>
-                  <span>{item.label}</span>
+                  {item.label}
                 </Link>
               </li>
             );
@@ -62,30 +60,24 @@ function SidebarNav({ onNavigate, className }: { onNavigate: () => void; classNa
         </ul>
       </nav>
 
-      <button
+      <Button
         type="button"
+        variant="ghost"
+        size="sm"
         data-tour="tour-trigger"
-        className="flex h-10 items-center gap-3 rounded-lg border border-dashed border-line bg-transparent px-3 text-left text-sm text-muted transition-[border-color,color,background-color] duration-150 hover:border-accent hover:bg-field hover:text-ink"
+        className="w-full justify-start"
         onClick={(event) => {
           const trigger = event.currentTarget;
           onNavigate();
           tour.open(trigger);
         }}
       >
-        <span className="font-mono text-xs font-medium text-accent" aria-hidden="true">
-          ?
-        </span>
         Take the tour
-      </button>
+      </Button>
 
       <div className="mt-auto flex flex-col gap-4">
         <ThemeSwitcher />
-        <p className="flex items-center gap-2 rounded-lg border border-line bg-surface px-2 py-1 font-mono text-xs text-muted squircle">
-          <span className="font-medium text-accent" aria-hidden="true">
-            !
-          </span>
-          <span>{FOOTER_NOTE}</span>
-        </p>
+        <p className={LABEL}>{FOOTER_NOTE}</p>
       </div>
     </div>
   );
@@ -132,7 +124,7 @@ export function Sidebar() {
             <Logo />
           </Link>
         </div>
-        <span className="truncate font-mono text-xs text-muted">{crumbFor(pathname).replace("/ moneta ", "")}</span>
+        <span className="truncate font-mono text-xs text-muted">{crumbFor(pathname)}</span>
       </div>
     </>
   );

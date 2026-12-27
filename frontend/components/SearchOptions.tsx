@@ -24,7 +24,7 @@ export function SearchOptions({ state }: { state: ResultsState }) {
   return (
     <Popover>
       <PopoverTrigger data-tour="options-trigger">Search options</PopoverTrigger>
-      <PopoverContent title="search options" meta="demo">
+      <PopoverContent title="Search options">
         <div className={FIELD}>
           <span id="method-label" className={FIELD_LABEL}>
             Ranking method

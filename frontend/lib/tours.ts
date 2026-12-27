@@ -93,7 +93,7 @@ export const TOURS: Record<TourId, readonly TourStep[]> = {
       element: '[data-tour="panel-action"]',
       title: "See every result",
       description: "View all pages through up to 1,000 results of one source.",
-      side: "left",
+      side: "top",
     },
     TRIGGER,
   ],

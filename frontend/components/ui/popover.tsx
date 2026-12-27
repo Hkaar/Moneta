@@ -10,7 +10,7 @@ export const Popover = PopoverPrimitive.Root;
 export function PopoverTrigger({ children, className = "", ...props }: ComponentProps<typeof PopoverPrimitive.Trigger>) {
   return (
     <PopoverPrimitive.Trigger
-      className={`group inline-flex h-12 items-center gap-2 rounded-lg border border-line bg-transparent px-4 text-sm whitespace-nowrap text-muted squircle transition-colors hover:border-muted hover:text-ink data-[state=open]:border-muted data-[state=open]:bg-surface data-[state=open]:text-ink max-desk:w-full max-desk:justify-between ${className}`}
+      className={`group inline-flex h-12 items-center gap-2 rounded-lg border border-muted bg-field px-4 text-sm whitespace-nowrap text-ink squircle transition-colors hover:border-ink data-[state=open]:border-ink data-[state=open]:bg-surface max-desk:w-full max-desk:justify-between ${className}`}
       {...props}
     >
       {children}
@@ -28,7 +28,7 @@ export function Count({ children }: { children: ReactNode }) {
   );
 }
 
-export function PopoverContent({ title, meta, children }: { title: string; meta: string; children: ReactNode }) {
+export function PopoverContent({ title, meta, children }: { title: string; meta?: string; children: ReactNode }) {
   return (
     <PopoverPrimitive.Portal>
       <PopoverPrimitive.Content
@@ -39,8 +39,8 @@ export function PopoverContent({ title, meta, children }: { title: string; meta:
         className="z-30 flex w-80 max-w-[calc(100vw-32px)] flex-col gap-4 rounded-lg border border-line bg-field p-4 squircle max-desk:w-[calc(100vw-32px)]"
       >
         <div className="flex items-center justify-between gap-2 font-mono text-xs text-muted">
-          <span className="font-medium text-ink">/ {title}</span>
-          <span>{meta}</span>
+          <span className="font-medium text-ink">{title}</span>
+          {meta && <span>{meta}</span>}
         </div>
         {children}
       </PopoverPrimitive.Content>
