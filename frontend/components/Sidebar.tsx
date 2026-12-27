@@ -142,7 +142,7 @@ export function Sidebar() {
               </div>
             </SheetContent>
           </Sheet>
-          <Link href="/" className="self-start no-underline" aria-label="Moneta home">
+          <Link href="/" className="inline-flex no-underline" aria-label="Moneta home">
             <Logo />
           </Link>
         </div>
