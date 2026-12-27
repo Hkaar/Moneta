@@ -1,5 +1,7 @@
 import Link from "next/link";
-import { Chevron } from "./Chevron";
+import { ChevronLeft } from "./animate-ui/icons/chevron-left";
+import { ChevronRight } from "./animate-ui/icons/chevron-right";
+import { ICON } from "./ui/styles";
 import { Button } from "@/components/ui/button";
 import { MAX_RESULTS, PAGE_SIZE, hrefFor, type ResultsState } from "@/lib/url";
 
@@ -43,13 +45,13 @@ export function Pagination({
       {page > 1 ? (
         <Button asChild variant="secondary" size="sm">
           <Link href={go(page - 1)}>
-            <Chevron className="rotate-90" />
+            <ChevronLeft {...ICON} />
             Previous
           </Link>
         </Button>
       ) : (
         <Button variant="secondary" size="sm" disabled>
-          <Chevron className="rotate-90" />
+          <ChevronLeft {...ICON} />
           Previous
         </Button>
       )}
@@ -78,13 +80,13 @@ export function Pagination({
         <Button asChild variant="secondary" size="sm">
           <Link href={go(page + 1)}>
             Next
-            <Chevron className="-rotate-90" />
+            <ChevronRight {...ICON} />
           </Link>
         </Button>
       ) : (
         <Button variant="secondary" size="sm" disabled>
           Next
-          <Chevron className="-rotate-90" />
+          <ChevronRight {...ICON} />
         </Button>
       )}
       {total > MAX_RESULTS && (

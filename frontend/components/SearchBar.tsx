@@ -1,7 +1,9 @@
 "use client";
 
 import { useId, useState, type FormEvent } from "react";
+import { Search } from "./animate-ui/icons/search";
 import { Button } from "@/components/ui/button";
+import { ICON } from "@/components/ui/styles";
 
 const SIZE = {
   large: { box: "h-16 py-3 pr-3 pl-6", input: "text-lg" },
@@ -58,6 +60,7 @@ export function SearchBar({
         onChange={(event) => setValue(event.target.value)}
       />
       <Button type="submit" variant="primary">
+        <Search {...ICON} />
         Search
       </Button>
     </form>

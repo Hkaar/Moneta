@@ -1,10 +1,11 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { SlidersHorizontal } from "@/components/animate-ui/icons/sliders-horizontal";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { SelectField } from "@/components/ui/select";
 import { SwitchField } from "@/components/ui/switch";
-import { FIELD, FIELD_LABEL, POPOVER_NOTE } from "@/components/ui/styles";
+import { FIELD, FIELD_LABEL, ICON, POPOVER_NOTE } from "@/components/ui/styles";
 import { METHOD_OPTIONS } from "@/lib/static";
 import { hrefFor, type ResultsState } from "@/lib/url";
 import type { Method } from "@/lib/types";
@@ -23,7 +24,10 @@ export function SearchOptions({ state }: { state: ResultsState }) {
 
   return (
     <Popover>
-      <PopoverTrigger data-tour="options-trigger">Search options</PopoverTrigger>
+      <PopoverTrigger data-tour="options-trigger">
+        <SlidersHorizontal {...ICON} />
+        Search options
+      </PopoverTrigger>
       <PopoverContent title="Search options">
         <div className={FIELD}>
           <span id="method-label" className={FIELD_LABEL}>

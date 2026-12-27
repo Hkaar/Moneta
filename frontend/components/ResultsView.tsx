@@ -9,12 +9,15 @@ import { ResultPanels } from "./ResultPanels";
 import { SearchBar } from "./SearchBar";
 import { SearchOptions } from "./SearchOptions";
 import { TopBar } from "./TopBar";
+import { ArrowDown } from "./animate-ui/icons/arrow-down";
+import { RefreshCw } from "./animate-ui/icons/refresh-cw";
+import { X } from "./animate-ui/icons/x";
 import { Button } from "./ui/button";
 import { CheckRow } from "./ui/checkbox";
 import { RemovableChip } from "./ui/chip";
 import { Rise } from "./ui/rise";
 import { Skeleton } from "./ui/skeleton";
-import { CHIP, LABEL } from "./ui/styles";
+import { CHIP, ICON, LABEL } from "./ui/styles";
 import { getCompanies, search } from "@/lib/api";
 import { useLoadable } from "@/lib/hooks";
 import { ITEM_LABEL, SOURCE_CHECK_LABEL, TAG_LABEL } from "@/lib/static";
@@ -227,6 +230,7 @@ export function ResultsView() {
                           size="sm"
                           onClick={() => go({ ...state, method: DEFAULT_METHOD })}
                         >
+                          <X {...ICON} />
                           Turn off expansion
                         </Button>
                       </>
@@ -267,7 +271,10 @@ export function ResultsView() {
                       <span>Jump to</span>
                       {selected.map((source) => (
                         <Button key={source} asChild variant="secondary" size="sm">
-                          <a href={`#panel-${source}`}>{TAG_LABEL[source]}</a>
+                          <a href={`#panel-${source}`}>
+                            {TAG_LABEL[source]}
+                            <ArrowDown {...ICON} />
+                          </a>
                         </Button>
                       ))}
                     </nav>
@@ -287,6 +294,7 @@ export function ResultsView() {
                       variant="secondary"
                       onClick={() => setAttempt((a) => a + 1)}
                     >
+                      <RefreshCw {...ICON} />
                       Try again
                     </Button>
                   </div>

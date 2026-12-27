@@ -164,6 +164,7 @@ Keep `frontend/lib/types.ts` in sync with these shapes. Any API change updates b
   | highlight | `#BFF0D4` |
   | tag: definition / answers / filings | `#0F7B4F` / `#B45309` / `#1E40AF` |
 
+- Icons: Animate UI lucide icons only, copied into `components/animate-ui/icons/` from `https://animate-ui.com/r/icons-lucide-<name>.json` (base: `@animate-ui/react/icons`). No hand-drawn SVGs or symbol characters (×, ✓). `Button` plays the icon on hover.
 - Fonts: Inter (interface), JetBrains Mono (labels, metadata, scores), Cinzel **only** inside `components/Logo.tsx`.
 - Logo: "MONETA" in Cinzel Bold capitals, 0.16em letter spacing, over a mint highlighter stroke. Icon: Cinzel "M" in a thin green frame on a mint square.
 - Copy: sentence case, plain language, no exclamation marks. Every FiQA answer shows "Opinion, 2009–2017. Not financial advice." Never write copy that recommends buying, selling or holding anything.

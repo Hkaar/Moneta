@@ -1,6 +1,7 @@
 "use client";
 
 import type { ComponentProps } from "react";
+import { AnimateIcon } from "@animate-ui/react/icons";
 import { Button as ButtonPrimitive } from "@animate-ui/react/primitives/buttons/button";
 
 const BASE =
@@ -23,7 +24,11 @@ type Props = ComponentProps<typeof ButtonPrimitive> & {
   size?: keyof typeof SIZES;
 };
 
-/** Moneta button. `asChild` lets it wrap a `<Link>`. */
+/** Moneta button. `asChild` lets it wrap a `<Link>`. Hovering it plays any Animate UI icon inside. */
 export function Button({ variant, size, className = "", ...props }: Props) {
-  return <ButtonPrimitive tapScale={0.97} hoverScale={1} className={`${buttonClass(variant, size)} ${className}`} {...props} />;
+  return (
+    <AnimateIcon animateOnHover asChild>
+      <ButtonPrimitive tapScale={0.97} hoverScale={1} className={`${buttonClass(variant, size)} ${className}`} {...props} />
+    </AnimateIcon>
+  );
 }

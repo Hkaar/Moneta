@@ -2,10 +2,11 @@
 
 import { TopBar } from "./TopBar";
 import { Tag } from "./Tag";
+import { ExternalLink } from "./animate-ui/icons/external-link";
 import { Button } from "./ui/button";
 import { Rise } from "./ui/rise";
 import { Skeleton } from "./ui/skeleton";
-import { H1, LEAD } from "./ui/styles";
+import { H1, ICON, LEAD } from "./ui/styles";
 import { getSources } from "@/lib/api";
 import { useLoadable } from "@/lib/hooks";
 
@@ -68,6 +69,7 @@ export function AboutView() {
                     <Button asChild variant="secondary" size="sm">
                       <a href={source.url} target="_blank" rel="noopener noreferrer">
                         Open the original dataset
+                        <ExternalLink {...ICON} />
                       </a>
                     </Button>
                     <span className="font-mono text-xs text-muted [overflow-wrap:anywhere]">

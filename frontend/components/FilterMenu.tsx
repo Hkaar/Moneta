@@ -2,7 +2,10 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Chevron } from "./Chevron";
+import { Check } from "./animate-ui/icons/check";
+import { ChevronDown } from "./animate-ui/icons/chevron-down";
+import { ListFilter } from "./animate-ui/icons/list-filter";
+import { RotateCcw } from "./animate-ui/icons/rotate-ccw";
 import { CheckRow } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 import { Count, Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -10,6 +13,7 @@ import {
   FIELD,
   FIELD_CONTROL,
   FIELD_LABEL,
+  ICON,
   POPOVER_FOOT,
   POPOVER_NOTE,
   POPOVER_SECTION,
@@ -54,6 +58,7 @@ export function FilterMenu({ state, companies }: { state: ResultsState; companie
       }}
     >
       <PopoverTrigger data-tour="filter-trigger">
+        <ListFilter {...ICON} />
         Filter results
         {active > 0 && <Count>{active}</Count>}
       </PopoverTrigger>
@@ -77,7 +82,7 @@ export function FilterMenu({ state, companies }: { state: ResultsState; companie
                 </option>
               ))}
             </select>
-            <Chevron className="pointer-events-none absolute right-3 text-muted" />
+            <ChevronDown {...ICON} className="pointer-events-none absolute right-3 text-muted" />
           </div>
         </div>
         <div className={FIELD}>
@@ -93,9 +98,11 @@ export function FilterMenu({ state, companies }: { state: ResultsState; companie
         <p className={POPOVER_NOTE}>The definition and community answers panels are not filtered.</p>
         <div className={POPOVER_FOOT}>
           <Button variant="secondary" onClick={() => setDraft({ company: "", items: [] })}>
+            <RotateCcw {...ICON} />
             Clear all
           </Button>
           <Button variant="primary" onClick={apply}>
+            <Check {...ICON} />
             Apply filters
           </Button>
         </div>

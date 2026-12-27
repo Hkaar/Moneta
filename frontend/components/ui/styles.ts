@@ -12,6 +12,9 @@ export const CHIP_LINK = `${CHIP} hover:-translate-y-px hover:border-muted hover
 export const CARD =
   "flex flex-col gap-3 rounded-lg border border-line bg-field p-6 squircle transition-[border-color,transform,background-color] duration-[260ms]";
 
+/** Props for a decorative 16px icon next to a text label. */
+export const ICON = { size: 16, "aria-hidden": true } as const;
+
 /** Popover pieces */
 export const POPOVER_SECTION = "font-mono text-xs text-muted";
 export const POPOVER_NOTE = "border-t border-line pt-3 font-mono text-xs text-muted";

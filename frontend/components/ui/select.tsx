@@ -1,7 +1,9 @@
 "use client";
 
 import * as SelectPrimitive from "@animate-ui/react/primitives/radix-ui/select";
-import { Chevron } from "@/components/Chevron";
+import { Check } from "@/components/animate-ui/icons/check";
+import { ChevronDown } from "@/components/animate-ui/icons/chevron-down";
+import { ICON } from "./styles";
 
 export type SelectOption = { value: string; label: string };
 
@@ -24,7 +26,7 @@ export function SelectField({
         className="group flex h-10 w-full items-center justify-between rounded-lg border border-line bg-field px-3 font-mono text-[13px]/5 text-ink squircle transition-colors hover:border-muted data-[state=open]:border-accent"
       >
         <SelectPrimitive.Value />
-        <Chevron className="text-muted transition-transform group-data-[state=open]:rotate-180" />
+        <ChevronDown {...ICON} className="text-muted transition-transform group-data-[state=open]:rotate-180" />
       </SelectPrimitive.Trigger>
       <SelectPrimitive.Portal>
         <SelectPrimitive.Content
@@ -41,9 +43,7 @@ export function SelectField({
               >
                 <SelectPrimitive.ItemText>{o.label}</SelectPrimitive.ItemText>
                 <SelectPrimitive.ItemIndicator>
-                  <span className="text-accent" aria-hidden="true">
-                    ✓
-                  </span>
+                  <Check {...ICON} className="text-accent" />
                 </SelectPrimitive.ItemIndicator>
               </SelectPrimitive.Item>
             ))}

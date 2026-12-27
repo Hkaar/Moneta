@@ -4,14 +4,17 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
-import { Chevron } from "./Chevron";
+import { ChevronDown } from "./animate-ui/icons/chevron-down";
+import { ChevronLeft } from "./animate-ui/icons/chevron-left";
+import { ChevronRight } from "./animate-ui/icons/chevron-right";
+import { ChevronUp } from "./animate-ui/icons/chevron-up";
 import { Tag } from "./Tag";
 import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
 import { Rise } from "./ui/rise";
 import { Sheet, SheetClose, SheetContent, SheetTitle } from "./ui/sheet";
 import { Skeleton } from "./ui/skeleton";
-import { H2, H3, LABEL } from "./ui/styles";
+import { H2, H3, ICON, LABEL } from "./ui/styles";
 import { getDocument } from "@/lib/api";
 import { SOURCE_NOUN } from "@/lib/static";
 import { hrefFor, type ResultsState } from "@/lib/url";
@@ -172,7 +175,7 @@ function DocBody({
       <header className="flex h-16 flex-none items-center justify-between gap-4 border-b border-line bg-bg px-6 max-desk:px-4">
         <SheetClose asChild>
           <Button ref={closeButton} type="button" variant="secondary" size="sm">
-            <Chevron className="rotate-90" />
+            <ChevronLeft {...ICON} />
             Back to results
           </Button>
         </SheetClose>
@@ -235,7 +238,7 @@ function DocBody({
                         scroll={false}
                         aria-label="Previous passage"
                       >
-                        <Chevron className="rotate-90" />
+                        <ChevronLeft {...ICON} />
                         Previous
                       </Link>
                     </Button>
@@ -247,7 +250,7 @@ function DocBody({
                       aria-label="Previous passage"
                       disabled
                     >
-                      <Chevron className="rotate-90" />
+                      <ChevronLeft {...ICON} />
                       Previous
                     </Button>
                   )}
@@ -261,7 +264,7 @@ function DocBody({
                         aria-label="Next passage"
                       >
                         Next
-                        <Chevron className="-rotate-90" />
+                        <ChevronRight {...ICON} />
                       </Link>
                     </Button>
                   ) : (
@@ -273,7 +276,7 @@ function DocBody({
                       disabled
                     >
                       Next
-                      <Chevron className="-rotate-90" />
+                      <ChevronRight {...ICON} />
                     </Button>
                   )}
                 </nav>
@@ -300,6 +303,7 @@ function DocBody({
                       aria-controls="explain-body"
                       onClick={toggleExplain}
                     >
+                      {showExplain ? <ChevronUp {...ICON} /> : <ChevronDown {...ICON} />}
                       {showExplain ? "Hide details" : "Show details"}
                     </Button>
                   </div>

@@ -1,12 +1,13 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Chevron } from "./Chevron";
 import { Pagination } from "./Pagination";
 import { Tag } from "./Tag";
+import { ArrowRight } from "@/components/animate-ui/icons/arrow-right";
+import { ChevronLeft } from "@/components/animate-ui/icons/chevron-left";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonClass } from "@/components/ui/button";
 import { Rise } from "@/components/ui/rise";
-import { CARD, H2, LABEL } from "@/components/ui/styles";
+import { CARD, H2, ICON, LABEL } from "@/components/ui/styles";
 import { PANEL_TITLE, VIEW_ALL_NOUN } from "@/lib/static";
 import { hrefFor, type ResultsState } from "@/lib/url";
 import type { SearchResponse, Source } from "@/lib/types";
@@ -60,6 +61,7 @@ function ResultCard({
               className={`${buttonClass("secondary", "sm")} ml-auto group-hover:border-ink group-hover:bg-surface`}
             >
               Read full text
+              <ArrowRight {...ICON} />
             </span>
           </div>
         </article>
@@ -169,7 +171,7 @@ function Panel({
           {full && (
             <Button asChild variant="secondary" size="sm" className="ml-auto">
               <Link href={hrefFor({ ...state, view: "", page: 1, doc: "" })} data-tour="panel-action">
-                <Chevron className="rotate-90" />
+                <ChevronLeft {...ICON} />
                 Back to all sources
               </Link>
             </Button>
@@ -187,6 +189,7 @@ function Panel({
           <Button asChild variant="secondary" className="w-full">
             <Link href={hrefFor({ ...state, view: source, page: 1, doc: "" })} data-tour="panel-action">
               {`View all ${fmt(total)} ${VIEW_ALL_NOUN[source]}`}
+              <ArrowRight {...ICON} />
             </Link>
           </Button>
         )}
