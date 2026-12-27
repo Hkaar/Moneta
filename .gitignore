@@ -12,3 +12,8 @@ indexes/
 indexes.tar.gz
 # Run files are reproducible with 05_evaluate.py
 eval/runs/
+# Locally installed agent skill (the .claude entry is a symlink, so no trailing slash)
+
+.agents/skills/design-taste-frontend
+.claude/skills/design-taste-frontend
+.skills-lock.json
