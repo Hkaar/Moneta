@@ -120,6 +120,7 @@ def evaluation_route() -> dict:
     return json.loads(p.read_text(encoding="utf-8"))
 
 
+@router.head("/health", include_in_schema=False)
 @router.get("/health")
 def health() -> dict:
     """Liveness probe."""
