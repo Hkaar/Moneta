@@ -1,8 +1,9 @@
 """'Did you mean' suggestions for misspelled queries. They never change what is searched.
 
-The word list is every word seen at least ``SPELL_MIN_COUNT`` times in the three collections.
-A query word outside it is matched against listed words one edit away (insert, delete,
-replace or swap); the most frequent one wins.
+The word list is every word seen at least ``SPELL_MIN_COUNT`` times in the three collections,
+plus every word of a glossary title or alias, of ``synonyms.csv`` and of ``finance_terms.txt``.
+A query word outside it is matched against words one edit away (insert, delete, replace or
+swap) that have at least ``SPELL_MIN_TARGET`` uses; the most frequent one wins.
 """
 from __future__ import annotations
 
@@ -21,9 +22,11 @@ _STOP_COUNT = 1 << 62  # stopwords are not counted in the corpora; prefer them w
 def write_words(records: dict[str, list[dict]], path: Path) -> int:
     """Write ``word count`` lines for the words of all sources; return how many were kept."""
     counts: Counter[str] = Counter()
+    terms = [(config.RESOURCES_DIR / "finance_terms.txt").read_text(encoding="utf-8")]
     for source, recs in records.items():
         for r in recs:
             if source == "glossary":
+                terms += [r["title"], *(r.get("aliases") or [])]
                 texts = (r["title"], r["definition"], *(r.get("aliases") or []))
             elif source == "tenk":
                 texts = (r["text"], r["company"], r["ticker"])
@@ -33,10 +36,11 @@ def write_words(records: dict[str, list[dict]], path: Path) -> int:
                 counts.update(w for _, a, b in tokenize_spans(text) if (w := text[a:b].lower()).isalpha())
     words = {w: n for w, n in counts.items() if n >= config.SPELL_MIN_COUNT}
     with (config.RESOURCES_DIR / "synonyms.csv").open(encoding="utf-8", newline="") as f:
-        for row in csv.DictReader(f):
-            text = f"{row['beginner']} {row['finance']}"
-            for _, a, b in tokenize_spans(text):
-                if (w := text[a:b].lower()).isalpha():
+        terms += [f"{row['beginner']} {row['finance']}" for row in csv.DictReader(f)]
+    for text in terms:
+        for _, a, b in tokenize_spans(text):
+            for w in text[a:b].lower().split("-"):  # "robo-adviser" keeps "robo" and "adviser"
+                if w.isalpha():
                     words.setdefault(w, config.SPELL_MIN_COUNT)
     path.write_text("".join(f"{w} {n}\n" for w, n in sorted(words.items())), encoding="utf-8")
     return len(words)
@@ -69,7 +73,7 @@ def suggest(query: str) -> str | None:
         word = query[a:b].lower()
         if len(word) < config.SPELL_MIN_LEN or not word.isalpha() or word in words or stem in stems:
             continue
-        candidates = [w for w in _edits(word) if w in words]
+        candidates = [w for w in _edits(word) if words.get(w, 0) >= config.SPELL_MIN_TARGET]
         if not candidates:
             continue
         out += [query[end:a], max(candidates, key=lambda w: (words[w], w))]

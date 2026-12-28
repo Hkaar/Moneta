@@ -354,6 +354,7 @@ aetna 81
 af 64
 afaik 35
 affairs 336
+affe 20
 affect 19589
 affected 9300
 affecting 2249
@@ -387,6 +388,7 @@ afraid 197
 africa 637
 african 158
 afs 129
+after 20
 aftermarket 346
 aftermath 31
 afternoon 54
@@ -521,6 +523,7 @@ alinity 25
 aliso 24
 alive 109
 alj 35
+all 20
 alle 177
 allegation 26
 allegations 399
@@ -732,6 +735,7 @@ annualized 529
 annually 1550
 annuities 573
 annuitization 20
+annuitize 20
 annuity 1009
 annum 285
 anomalies 50
@@ -1090,6 +1094,7 @@ atomic 33
 atopic 30
 ats 70
 atsi 24
+atss 20
 attach 87
 attached 232
 attaching 26
@@ -1282,6 +1287,7 @@ backtesting 56
 backup 286
 backups 23
 backward 26
+backwardation 20
 backwards 86
 bacon 35
 bacteria 46
@@ -1860,10 +1866,12 @@ breakage 60
 breakdown 268
 breakdowns 84
 breaker 27
+breakers 20
 breakeven 35
 breakfast 65
 breaking 273
 breakout 26
+breakpoint 20
 breaks 337
 breakthrough 75
 breakthroughs 30
@@ -1902,6 +1910,7 @@ bring 1596
 bringing 457
 brings 299
 bristol 123
+brit 20
 britain 100
 british 518
 bro 180
@@ -2347,6 +2356,7 @@ cdo 58
 cdos 84
 cdp 39
 cds 385
+cdsl 20
 cdte 43
 cdw 293
 ce 166
@@ -2540,6 +2550,7 @@ children 1006
 chile 155
 chilean 29
 chill 24
+chills 20
 chime 26
 china 3887
 chinese 843
@@ -2548,6 +2559,7 @@ chipotle 246
 chips 221
 chipset 47
 chipsets 31
+chit 20
 chlorine 20
 cho 52
 chocolate 100
@@ -2615,6 +2627,7 @@ circumvented 114
 circumvention 62
 circus 27
 cisco 209
+cit 20
 citation 75
 citations 29
 cite 95
@@ -2778,6 +2791,7 @@ coating 72
 coatings 208
 cobra 52
 cobrand 83
+coca 20
 cocaine 34
 cockpit 23
 cocoa 58
@@ -3301,6 +3315,7 @@ contains 1203
 contaminants 108
 contaminated 112
 contamination 564
+contango 20
 contemplate 53
 contemplated 264
 contemplates 39
@@ -4706,6 +4721,7 @@ documents 915
 dod 176
 dodd 32
 dodge 40
+dodgy 20
 doe 140
 doesnt 123
 dog 192
@@ -4849,6 +4865,7 @@ drink 194
 drinking 183
 drinks 199
 drip 57
+dripping 20
 drips 22
 drive 2423
 driven 6433
@@ -5473,6 +5490,7 @@ escrow 285
 esg 605
 esma 30
 esop 26
+esops 20
 esoteric 20
 esp 59
 especially 2829
@@ -5639,6 +5657,7 @@ excise 270
 excited 75
 excitement 26
 exciting 78
+excl 20
 exclude 1146
 excluded 1080
 excludeme 104
@@ -6015,6 +6034,7 @@ feels 293
 fees 9681
 feet 635
 fehb 30
+fein 20
 fell 265
 fellow 132
 felt 247
@@ -6048,6 +6068,7 @@ fha 154
 fhc 66
 fhlb 126
 fi 31
+fiance 20
 fiasco 22
 fiat 179
 fiber 422
@@ -6085,6 +6106,7 @@ files 256
 filing 1437
 filings 844
 fill 773
+fillable 20
 filled 456
 filling 185
 fills 51
@@ -6452,6 +6474,7 @@ franklin 319
 frankly 147
 fraud 1924
 frauds 22
+fraudster 20
 fraudsters 40
 fraudulent 615
 fraudulently 90
@@ -6468,6 +6491,7 @@ freelance 81
 freelancer 33
 freelancing 43
 freely 153
+freeriding 20
 freesheet 20
 freestanding 97
 freeze 207
@@ -6898,6 +6922,7 @@ green 532
 greener 20
 greenfield 20
 greenhouse 528
+greenwashing 20
 greg 29
 grew 576
 grey 55
@@ -7013,6 +7038,7 @@ halliburton 147
 halls 23
 halt 136
 halted 45
+halts 20
 halves 23
 hamburger 23
 hamilton 64
@@ -7273,6 +7299,7 @@ hobbies 36
 hobby 178
 hoc 32
 hockey 23
+hodl 20
 hog 21
 hogs 28
 hoka 43
@@ -7317,6 +7344,7 @@ hong 449
 honor 169
 honored 41
 honors 47
+honour 20
 hood 44
 hook 152
 hooked 28
@@ -7364,6 +7392,7 @@ hours 1926
 house 5636
 household 505
 householder 26
+householding 20
 households 219
 houses 758
 housing 1838
@@ -7464,6 +7493,8 @@ hyundai 47
 iaigs 23
 iais 64
 ianal 30
+iapd 20
+iard 20
 ib 198
 iba 64
 iban 68
@@ -7612,6 +7643,7 @@ impending 33
 imperative 51
 imperatives 32
 imperfect 51
+impersonators 20
 implant 70
 implantable 50
 implanted 22
@@ -7708,6 +7740,7 @@ incident 1123
 incidental 114
 incidentally 38
 incidents 1234
+incl 20
 inclement 56
 inclined 93
 include 15122
@@ -7793,6 +7826,7 @@ indicative 524
 indicator 440
 indicators 912
 indices 639
+indie 20
 indifferent 21
 indigenous 42
 indigent 24
@@ -8298,6 +8332,7 @@ isda 42
 isg 94
 ish 30
 ishares 46
+isin 20
 isis 21
 iskandar 23
 islam 31
@@ -8655,6 +8690,7 @@ lane 48
 lanes 31
 language 523
 languages 153
+laos 20
 laparoscopic 35
 lapping 56
 lapse 131
@@ -8964,6 +9000,7 @@ liquidity 10762
 liquids 185
 liquor 49
 lira 20
+lisa 20
 list 1983
 listed 1287
 listen 246
@@ -9325,6 +9362,7 @@ markit 60
 markowitz 20
 marks 347
 markup 70
+markups 20
 marlboro 22
 marpol 33
 marriage 135
@@ -9390,6 +9428,7 @@ maturity 2343
 max 726
 maxed 74
 maxim 65
+maximise 20
 maximize 751
 maximized 28
 maximizes 34
@@ -9599,6 +9638,7 @@ mhoran 48
 mhz 71
 mi 43
 miami 76
+mibor 20
 mice 71
 michael 191
 michelle 50
@@ -9606,6 +9646,7 @@ michigan 343
 mickey 23
 micro 353
 microbial 57
+microcap 20
 microchip 265
 microcontroller 37
 microcontrollers 40
@@ -9682,6 +9723,7 @@ mini 58
 minimal 532
 minimally 68
 minimis 39
+minimise 20
 minimize 785
 minimized 35
 minimizes 52
@@ -9706,6 +9748,7 @@ minutes 570
 mir 26
 miracle 27
 mirage 23
+mirr 20
 mirror 71
 mirrors 35
 mis 100
@@ -9713,6 +9756,7 @@ misappropriate 87
 misappropriated 56
 misappropriating 37
 misappropriation 442
+misc 20
 miscellaneous 197
 misconception 31
 misconduct 365
@@ -9783,6 +9827,7 @@ mmm 175
 mn 22
 mnst 89
 mo 296
+moat 20
 mob 43
 mobile 2489
 mobility 506
@@ -10003,6 +10048,7 @@ multiplying 91
 multitude 89
 mumbai 79
 mundane 24
+munger 20
 muni 30
 municipal 523
 municipalities 348
@@ -10027,6 +10073,7 @@ mutations 90
 muted 25
 mutual 2719
 mutually 130
+mva 20
 mvelopes 21
 mvp 20
 mvpd 40
@@ -10283,6 +10330,7 @@ nk 29
 nke 188
 nm 105
 nms 32
+no 20
 nobel 56
 noble 63
 nobody 760
@@ -10403,6 +10451,7 @@ novel 508
 novelty 32
 november 2548
 novice 33
+novo 20
 nowadays 137
 nowhere 170
 nox 37
@@ -10416,11 +10465,13 @@ nrc 197
 nre 187
 nrg 853
 nri 111
+nrmsirs 20
 nro 147
 nrsro 24
 nrsros 21
 nsa 25
 nsc 112
+nscc 20
 nsclc 47
 nsf 27
 nsfr 64
@@ -10437,6 +10488,7 @@ nucleic 54
 nucor 472
 nue 160
 nuggets 21
+nugt 20
 nuisance 40
 null 31
 number 14190
@@ -10561,6 +10613,7 @@ oem 447
 oems 371
 ofac 128
 ofe 29
+off 20
 offense 77
 offensive 38
 offer 7556
@@ -10626,6 +10679,7 @@ omnichannel 63
 omnicom 159
 omnipod 246
 oms 20
+on 20
 onboard 152
 onboarding 79
 oncology 179
@@ -10711,6 +10765,7 @@ optum 58
 optumhealth 22
 optuminsight 27
 optumrx 33
+or 20
 oracle 410
 oral 358
 orange 152
@@ -10849,6 +10904,7 @@ outweighs 44
 ovarian 30
 ovec 44
 oven 22
+over 20
 overage 27
 overall 4827
 overarching 34
@@ -12212,6 +12268,7 @@ qe 248
 qep 70
 qid 26
 qip 36
+qlac 20
 qqq 28
 qsr 52
 qtl 41
@@ -12277,6 +12334,7 @@ quit 235
 quite 2044
 quits 20
 quitting 37
+quiz 20
 quo 65
 quot 757
 quota 67
@@ -12672,6 +12730,7 @@ refusing 95
 refute 25
 reg 199
 regain 45
+regal 20
 regard 826
 regarded 88
 regarding 6797
@@ -13250,6 +13309,8 @@ rigor 22
 rigorous 273
 rigorously 26
 rigs 97
+rila 20
+riley 20
 rim 52
 ring 104
 rings 60
@@ -13306,6 +13367,7 @@ robert 123
 robin 27
 robinhood 57
 robinson 186
+robo 20
 robot 105
 robotic 73
 robotics 83
@@ -13466,6 +13528,7 @@ safer 306
 safest 126
 safety 6583
 safeway 32
+sai 20
 saic 24
 said 4158
 sail 23
@@ -13562,6 +13625,7 @@ scale 1936
 scaled 66
 scales 107
 scaling 105
+scalping 20
 scam 523
 scammed 47
 scammer 75
@@ -13860,6 +13924,7 @@ sexy 24
 sf 83
 sfw 25
 sga 25
+sgol 20
 sh 36
 shadow 70
 shady 96
@@ -14313,6 +14378,7 @@ space 2249
 spaces 180
 spacex 21
 spacing 44
+spacs 20
 spade 87
 spain 283
 spam 141
@@ -14649,6 +14715,7 @@ strange 121
 strangely 23
 stranger 75
 strangers 57
+strangle 20
 strategic 5350
 strategically 221
 strategies 3262
@@ -15176,6 +15243,7 @@ tcpa 25
 td 381
 tda 44
 tdcc 24
+tdf 20
 tdg 161
 tdr 74
 tdrs 135
@@ -15327,6 +15395,7 @@ thank 366
 thankfully 21
 thanks 695
 thats 307
+the 20
 theater 143
 theaters 139
 theatrical 116
@@ -15487,6 +15556,7 @@ tm 61
 tma 36
 tmo 89
 tmus 204
+to 20
 tobacco 894
 today 2379
 together 2519
@@ -15903,6 +15973,7 @@ uit 48
 uits 20
 uk 2018
 ukraine 92
+ulip 20
 ulta 371
 ultimate 1842
 ultimately 1802
@@ -16098,6 +16169,7 @@ universally 51
 universe 110
 universities 245
 university 748
+unix 20
 unjust 29
 unknown 911
 unknowns 24
@@ -16443,6 +16515,7 @@ vi 295
 via 1738
 viability 219
 viable 340
+viatical 20
 viatris 644
 vibe 27
 vibrant 33
@@ -16888,6 +16961,7 @@ wmb 193
 wml 27
 wmp 43
 wmt 85
+woes 20
 wolf 52
 woman 189
 women 834
@@ -17000,6 +17074,7 @@ xcel 230
 xd 25
 xe 28
 xel 90
+xero 20
 xerox 26
 xi 71
 xico 25
