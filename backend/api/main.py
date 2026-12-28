@@ -12,12 +12,15 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from api.routes import router
+from moneta import config
 from moneta.indexes import get_engine
+from moneta.spell import load_words
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     get_engine()
+    load_words(config.WORDS_PATH)
     yield
 
 

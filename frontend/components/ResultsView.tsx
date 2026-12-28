@@ -131,6 +131,8 @@ export function ResultsView() {
     shown !== undefined &&
     shown.totals.glossary + shown.totals.fiqa + shown.totals.tenk === 0;
   const selected = SOURCES.filter((s) => state.sources.includes(s));
+  // Only for the query on screen: `shown` can still hold the previous answer while loading.
+  const suggestion = shown?.query === state.q.trim() ? shown.did_you_mean : null;
   const companyName =
     companyList.find((c) => c.ticker === state.company)?.name ?? state.company;
 
@@ -210,6 +212,19 @@ export function ResultsView() {
 
               {state.q !== "" && (
                 <>
+                  {suggestion && (
+                    <p className="flex flex-wrap items-center gap-2 text-sm">
+                      <span>Did you mean</span>
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => go({ ...state, q: suggestion, doc: "" })}
+                      >
+                        {suggestion}
+                      </Button>
+                    </p>
+                  )}
+
                   <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-muted">
                     <span>
                       {noMatches

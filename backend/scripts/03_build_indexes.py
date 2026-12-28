@@ -11,6 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from moneta import config
 from moneta.indexes import build_bm25, load_all, reset_engine, tokens_for, write_store
+from moneta.spell import write_words
 from moneta.tfidf import build_tfidf
 from moneta.tuning import tune_bm25, tune_expansion
 
@@ -39,6 +40,8 @@ def main() -> None:
         recs[s] = write_store(s, PROC / f"{s}.jsonl", sd, extra)
         toks[s] = tokens_for(s, recs[s])
         build_bm25(toks[s], config.K1_DEFAULT, config.B_DEFAULT, sd / "default")
+
+    print(f"spelling word list: {write_words(recs, config.WORDS_PATH):,} words", flush=True)
 
     params = None
     if config.TUNED_PARAMS_PATH.exists():

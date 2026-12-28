@@ -13,7 +13,7 @@ def test_search_contract(client):
     r = client.get("/search", params={"q": "why do companies buy back stock", "method": "rm3"})
     assert r.status_code == 200
     j = r.json()
-    assert set(j) == {"query", "method", "expanded_terms", "took_ms", "totals", "panels", "offset"}
+    assert set(j) == {"query", "method", "expanded_terms", "took_ms", "totals", "panels", "offset", "did_you_mean"}
     assert list(j["panels"]) == ["glossary", "fiqa", "tenk"]
     assert set(j["panels"]["tenk"][0]) == {"id", "title", "snippet_html", "score", "meta"}
 
@@ -24,6 +24,17 @@ def test_validation(client):
     assert client.get("/search", params={"q": "  "}).status_code == 422
     assert client.get("/search", params={"q": "x", "sources": "web"}).status_code == 422
     assert client.get("/search", params={"q": "x", "items": "5"}).status_code == 422
+
+
+def test_did_you_mean_suggests_without_changing_the_search(client):
+    ask = lambda q: client.get("/search", params={"q": q}).json()
+    j = ask("What is a Dividnd?")
+    assert j["did_you_mean"] == "What is a dividend?" and j["query"] == "What is a Dividnd?"
+    assert j["totals"] == {"glossary": 0, "fiqa": 0, "tenk": 0}
+    assert ask("compaines buy stcok")["did_you_mean"] == "companies buy stock"
+    # correct words, unlisted inflections, short words, non-words and hopeless typos are left alone
+    for q in ("dividend stock", "dividends shares", "stk", "10-k p/e", "qzxvwk"):
+        assert ask(q)["did_you_mean"] is None, q
 
 
 def test_unrequested_source_is_empty(client):
