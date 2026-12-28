@@ -37,6 +37,16 @@ def test_did_you_mean_suggests_without_changing_the_search(client):
         assert ask(q)["did_you_mean"] is None, q
 
 
+def test_word_list_keeps_rare_glossary_and_finance_terms(tmp_path, monkeypatch):
+    from moneta import config, spell
+    records = {"glossary": [{"title": "Robo-Adviser", "definition": "Online advice."}],
+               "fiqa": [{"text": "robot scaling " * config.SPELL_MIN_TARGET}], "tenk": []}
+    monkeypatch.setattr(config, "WORDS_PATH", tmp_path / "words.txt")
+    spell.write_words(records, config.WORDS_PATH)
+    assert spell.suggest("robo advisor") is None and spell.suggest("what is scalping") is None
+    assert spell.suggest("robott scalin") == "robot scaling"
+
+
 def test_unrequested_source_is_empty(client):
     j = client.get("/search", params={"q": "dividend", "sources": "fiqa"}).json()
     assert j["panels"]["glossary"] == [] and j["totals"]["glossary"] == 0 and j["panels"]["fiqa"]
