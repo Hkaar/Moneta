@@ -60,6 +60,8 @@ export interface SearchResponse {
   query: string;
   method: Method;
   expanded_terms: string[];
+  /** The query with typos corrected, or null. The search itself uses the query as typed. */
+  did_you_mean: string | null;
   took_ms: number;
   totals: Totals;
   offset: number;

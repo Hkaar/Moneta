@@ -15,6 +15,10 @@ EVAL_DIR = Path(os.environ.get("MONETA_EVAL_DIR", ROOT / "eval"))
 RESOURCES_DIR = ROOT / "backend" / "resources"
 TUNED_PARAMS_PATH = RESOURCES_DIR / "tuned_params.json"
 
+WORDS_PATH = RESOURCES_DIR / "words.txt"
+SPELL_MIN_COUNT = 20  # rarer words are treated as possible typos (common misspellings occur up to ~15 times)
+SPELL_MIN_LEN = 4  # shorter words get too many false matches
+
 SEED = 42
 SOURCES = ("glossary", "fiqa", "tenk")
 METHODS = ("tfidf", "bm25", "bm25_tuned", "synonyms", "rm3")

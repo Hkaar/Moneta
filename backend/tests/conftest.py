@@ -47,7 +47,9 @@ def tiny_engine(tmp_path_factory):
                              "year": 2020, "item": item, "passage": n, "passage_count": 0, "text": text})
     for r in rows["tenk"]:
         r["passage_count"] = count[(str(r["cik"]), r["item"])]
-    old_dir, old_params = config.INDEX_DIR, config.TUNED_PARAMS_PATH
+    old_dir, old_params, old_words = config.INDEX_DIR, config.TUNED_PARAMS_PATH, config.WORDS_PATH
+    config.WORDS_PATH = root / "words.txt"
+    config.WORDS_PATH.write_text("companies 40\ndividend 30\nshare 20\nstock 50\nstop 5\n", encoding="utf-8")
     config.INDEX_DIR = root / "indexes"
     config.TUNED_PARAMS_PATH = root / "no_tuned_params.json"
     for s, rs in rows.items():
@@ -62,4 +64,4 @@ def tiny_engine(tmp_path_factory):
     reset_engine()
     yield config.INDEX_DIR
     reset_engine()
-    config.INDEX_DIR, config.TUNED_PARAMS_PATH = old_dir, old_params
+    config.INDEX_DIR, config.TUNED_PARAMS_PATH, config.WORDS_PATH = old_dir, old_params, old_words

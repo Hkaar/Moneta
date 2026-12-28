@@ -13,6 +13,7 @@ from moneta.explain import explain
 from moneta.indexes import get_engine
 from moneta.search import Filters, make_result, search
 from moneta.snippets import highlight_full
+from moneta.spell import suggest
 from moneta.text import record_text
 
 router = APIRouter()
@@ -48,7 +49,7 @@ def search_route(
     if offset + k > MAX_RESULTS:
         raise HTTPException(422, f"offset + k must be at most {MAX_RESULTS}")
     r = search(q, method, srcs, k, Filters(company.strip() or None, tuple(its)), offset=offset)
-    return asdict(r)
+    return {**asdict(r), "did_you_mean": suggest(q)}
 
 
 @router.get("/document/{doc_id:path}")
